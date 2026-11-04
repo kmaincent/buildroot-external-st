@@ -1,4 +1,4 @@
-From 087cd0bd44b61521153cdff2da409acb334b41ab Mon Sep 17 00:00:00 2001
+From d23f886cd80d5b437ff4a6eec2bd28c7ae196b8c Mon Sep 17 00:00:00 2001
 From: Kory Maincent <kory.maincent@bootlin.com>
 Date: Mon, 15 Dec 2025 16:43:13 +0100
 Subject: [PATCH] fwu: Mark failed bank as invalid during rollback
@@ -26,10 +26,10 @@ Signed-off-by: Kory Maincent <kory.maincent@bootlin.com>
  4 files changed, 38 insertions(+)
 
 diff --git a/include/fwu.h b/include/fwu.h
-index 77ec65e6180..ac7d4f30fa7 100644
+index 0ab75bda7af..5f9257e2a75 100644
 --- a/include/fwu.h
 +++ b/include/fwu.h
-@@ -405,6 +405,14 @@ int fwu_get_mdata_size(uint32_t *mdata_size);
+@@ -426,6 +426,14 @@ int fwu_mdata_get_image_guid(efi_guid_t *image_guid,
   */
  int fwu_state_machine_updates(bool trial_state, uint32_t update_index);
  
@@ -45,10 +45,10 @@ index 77ec65e6180..ac7d4f30fa7 100644
   * fwu_init() - FWU specific initialisations
   *
 diff --git a/lib/fwu_updates/fwu.c b/lib/fwu_updates/fwu.c
-index f5e0315b796..779fffea3c6 100644
+index b26b244cf85..12c6b711030 100644
 --- a/lib/fwu_updates/fwu.c
 +++ b/lib/fwu_updates/fwu.c
-@@ -729,6 +729,7 @@ static int fwu_boottime_checks(void *ctx, struct event *event)
+@@ -799,6 +799,7 @@ static int fwu_boottime_checks(void)
  	if (boot_idx != active_idx) {
  		log_info("Boot idx %u is not matching active idx %u, changing active_idx\n",
  			 boot_idx, active_idx);
@@ -57,10 +57,10 @@ index f5e0315b796..779fffea3c6 100644
  		if (!ret)
  			boottime_check = 1;
 diff --git a/lib/fwu_updates/fwu_v1.c b/lib/fwu_updates/fwu_v1.c
-index efb8d515008..e2d6dbb7f03 100644
+index 974abf216f6..c9ac1ec244d 100644
 --- a/lib/fwu_updates/fwu_v1.c
 +++ b/lib/fwu_updates/fwu_v1.c
-@@ -132,6 +132,16 @@ int fwu_get_mdata_size(uint32_t *mdata_size)
+@@ -136,6 +136,16 @@ int fwu_get_mdata_size(uint32_t *mdata_size)
  	return 0;
  }
  
@@ -78,10 +78,10 @@ index efb8d515008..e2d6dbb7f03 100644
   * fwu_init() - FWU specific initialisations
   *
 diff --git a/lib/fwu_updates/fwu_v2.c b/lib/fwu_updates/fwu_v2.c
-index 108bc9bb4ac..3daf18632b6 100644
+index 159315b45b9..3c07adfd4e0 100644
 --- a/lib/fwu_updates/fwu_v2.c
 +++ b/lib/fwu_updates/fwu_v2.c
-@@ -176,6 +176,25 @@ int fwu_state_machine_updates(bool trial_state, uint32_t update_index)
+@@ -194,6 +194,25 @@ int fwu_state_machine_updates(bool trial_state, uint32_t update_index)
  		fwu_bank_state_update(0, update_index);
  }
  
@@ -108,5 +108,5 @@ index 108bc9bb4ac..3daf18632b6 100644
   * fwu_get_mdata_size() - Get the FWU metadata size
   * @mdata_size: Size of the metadata structure
 -- 
-2.43.0
+2.56.0
 
