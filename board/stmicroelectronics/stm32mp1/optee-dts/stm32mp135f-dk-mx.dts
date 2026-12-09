@@ -12,7 +12,7 @@
 
 #include <dt-bindings/pinctrl/stm32-pinfunc.h>
 #include <dt-bindings/clock/stm32mp13-clksrc.h>
-#include <dt-bindings/soc/stm32mp13-etzpc.h>
+#include <dt-bindings/firewall/stm32mp13-etzpc.h>
 #include "stm32mp135.dtsi"
 #include "stm32mp13xf.dtsi"
 
@@ -23,14 +23,13 @@
 #include <dt-bindings/power/stm32mp1-power.h>
 #include <dt-bindings/regulator/st,stm32mp13-regulator.h>
 #include <dt-bindings/soc/stm32mp-provisioning.h>
-#include <dt-bindings/soc/stm32mp-tzc400-macro.h>
-#include <dt-bindings/soc/stm32mp13-tzc400.h>
 #include <dt-bindings/tamper/st,stm32mp13-tamp.h>
 #include "stm32mp13-pinctrl.dtsi"
+#include <dt-bindings/firewall/stm32mp13-tzc400.h>
 /* USER CODE END includes */
 
 / {
-	model = "STMicroelectronics STM32MP135F-DK STM32CubeMX board - openstlinux-6.6-yocto-scarthgap-mpu-v26.02.18";
+	model = "STMicroelectronics STM32MP135F-DK STM32CubeMX board - openstlinux-6.18-yocto-wrynose-mpu-v26.11.06";
 	compatible = "st,stm32mp135f-dk-mx", "st,stm32mp135f-dk", "st,stm32mp135";
 
 	memory@c0000000 {
@@ -48,25 +47,26 @@
 
 		/* USER CODE BEGIN reserved-memory */
 
-		optee_framebuffer:optee-framebuffer@dd000000{
+		optee_framebuffer: optee-framebuffer@dd000000 {
 			reg = <0xdd000000 0x1000000>;
-			st,protreg = <TZC_REGION_S_RDWR 0>;
+			st,protreg = <DT_TZC_REGION_S_RDWR 0>;
+			no-map;
 		};
 		/* USER CODE END reserved-memory */
 	};
 
 	/* USER CODE BEGIN root */
 
-	aliases{
+	aliases {
 		serial0 = &uart4;
 		serial1 = &usart1;
 	};
 
-	chosen{
+	chosen {
 		stdout-path = "serial0:115200n8";
 	};
 
-	eth1-mdint{
+	eth1-mdint {
 		compatible = "st,stm32-irq-notifier";
 		interrupts-extended = <&exti 56 IRQ_TYPE_EDGE_FALLING>;
 		st,notif-it-id = <3>;
@@ -74,17 +74,17 @@
 		status = "okay";
 	};
 
-	shadow-prov{
+	shadow-prov {
 		compatible = "st,provisioning";
 
-		hw2_prov{
+		hw2_prov {
 			nvmem-cells = <&hw2_otp>;
 			st,shadow-value = <0x000001E0>;
 			st,shadow-lock = <STICKY_LOCK_SR>;
 		};
 	};
 
-	typec_wakeup:typec_wakeup{
+	typec_wakeup: typec_wakeup {
 		compatible = "st,stm32-irq-notifier";
 		interrupts-extended = <&exti 59 IRQ_TYPE_EDGE_FALLING>;
 		wakeup-source;
@@ -92,7 +92,7 @@
 		status = "okay";
 	};
 
-	vin:vin{
+	vin: vin {
 		compatible = "regulator-fixed";
 		regulator-name = "vin";
 		regulator-min-microvolt = <5000000>;
@@ -100,7 +100,7 @@
 		regulator-always-on;
 	};
 
-	v3v3_ao:v3v3_ao{
+	v3v3_ao: v3v3_ao {
 		compatible = "regulator-fixed";
 		regulator-name = "v3v3_ao";
 		regulator-min-microvolt = <3300000>;
@@ -108,37 +108,6 @@
 		regulator-always-on;
 	};
 	/* USER CODE END root */
-
-	clocks {
-		/* USER CODE BEGIN clocks */
-		/* USER CODE END clocks */
-
-		clk_hsi: clk-hsi {
-			clock-frequency = <64000000>;
-
-			/* USER CODE BEGIN clk_hsi */
-			/* USER CODE END clk_hsi */
-		};
-		clk_lse: clk-lse {
-			clock-frequency = <32768>;
-			st,drive = < LSEDRV_MEDIUM_HIGH >;
-
-			/* USER CODE BEGIN clk_lse */
-			/* USER CODE END clk_lse */
-		};
-		clk_hse: clk-hse {
-			clock-frequency = <24000000>;
-
-			/* USER CODE BEGIN clk_hse */
-			/* USER CODE END clk_hse */
-		};
-		clk_i2sin: clk-i2sin {
-			status = "disabled";
-
-			/* USER CODE BEGIN clk_i2sin */
-			/* USER CODE END clk_i2sin */
-		};
-	};
 
 }; /*root*/
 
@@ -201,15 +170,15 @@
 
 	/* USER CODE BEGIN pinctrl */
 
-	uart4_pins_a: uart4-0 {
+	uart4_pins_mx: uart4-0 {
 		pins1 {
-			pinmux = <STM32_PINMUX('D', 6, AF8)>; /* UART4_TX */
+			pinmux = <STM32_PINMUX_NSEC('D', 6, AF8)>; /* UART4_TX */
 			bias-disable;
 			drive-push-pull;
 			slew-rate = <0>;
 		};
 		pins2 {
-			pinmux = <STM32_PINMUX('D', 8, AF8)>; /* UART4_RX */
+			pinmux = <STM32_PINMUX_NSEC('D', 8, AF8)>; /* UART4_RX */
 			bias-disable;
 		};
 	};
@@ -233,30 +202,12 @@
 	st,protreg = < (TZPROT(8)) >;
 };
 
-&adc_2 {
-	status = "okay";
-
-	/* USER CODE BEGIN adc_2 */
-	vdda-supply = <&vdd_adc>;
-	vref-supply = <&vdd_adc>;
-
-	adc2:adc@0{
-		status = "okay";
-
-		channel@15{
-			reg = <15>;
-			label = "vbat";
-		};
-	};
-	/* USER CODE END adc_2 */
-};
-
 &bsec {
 	status = "okay";
 
 	/* USER CODE BEGIN bsec */
 
-	board_id:board_id@f0{
+	board_id: board_id@f0 {
 		reg = <0xf0 0x4>;
 		st,non-secure-otp;
 	};
@@ -279,10 +230,9 @@
 	DECPROT(STM32MP1_ETZPC_OTG_ID, DECPROT_NS_RW, DECPROT_UNLOCK)
 	DECPROT(STM32MP1_ETZPC_USBPHYCTRL_ID, DECPROT_NS_RW, DECPROT_UNLOCK)
 	/*"NS_R S_W" peripherals*/
-	DECPROT(STM32MP1_ETZPC_DDRCTRLPHY_ID, DECPROT_NS_R_S_W, DECPROT_LOCK)
+	DECPROT(STM32MP1_ETZPC_DDRCTRLPHY_ID, DECPROT_NS_R_S_W, DECPROT_UNLOCK)
 	/*"Secured" peripherals*/
 	DECPROT(STM32MP1_ETZPC_LTDC_ID, DECPROT_S_RW, DECPROT_UNLOCK)
-	DECPROT(STM32MP1_ETZPC_ADC2_ID, DECPROT_S_RW, DECPROT_UNLOCK)
 	DECPROT(STM32MP1_ETZPC_HASH_ID, DECPROT_S_RW, DECPROT_UNLOCK)
 	DECPROT(STM32MP1_ETZPC_I2C4_ID, DECPROT_S_RW, DECPROT_UNLOCK)
 	DECPROT(STM32MP1_ETZPC_IWDG1_ID, DECPROT_S_RW, DECPROT_UNLOCK)
@@ -324,16 +274,17 @@
 	i2c-scl-falling-time-ns = <20>;
 	clock-frequency = <400000>;
 
-	pmic:stpmic@33{
+	pmic: stpmic@33 {
 		compatible = "st,stpmic1";
 		reg = <0x33>;
 		status = "okay";
 		interrupts-extended = <&exti 55 IRQ_TYPE_EDGE_FALLING>;
 		wakeup-source;
+		system-power-controller;
 		st,pmic-it-id = <IT_PONKEY_F IT_PONKEY_R>;
 		st,notif-it-id = <0 2>;
 
-		regulators{
+		regulators {
 			compatible = "st,stpmic1-regulators";
 			buck1-supply = <&vin>;
 			buck2-supply = <&vin>;
@@ -347,47 +298,47 @@
 			pwr_sw1-supply = <&bst_out>;
 			pwr_sw2-supply = <&v3v3_ao>;
 
-			vddcpu:buck1{
+			vddcpu: buck1 {
 				regulator-name = "vddcpu";
 				regulator-min-microvolt = <1250000>;
 				regulator-max-microvolt = <1350000>;
 				regulator-always-on;
 				regulator-over-current-protection;
 
-				lp-stop{
+				lp-stop {
 					regulator-suspend-microvolt = <1250000>;
 				};
 
-				lplv-stop{
+				lplv-stop {
 					regulator-suspend-microvolt = <900000>;
 				};
 
-				lplv-stop2{
+				lplv-stop2 {
 					regulator-off-in-suspend;
 				};
 
-				standby-ddr-sr{
+				standby-ddr-sr {
 					regulator-off-in-suspend;
 				};
 
-				standby-ddr-off{
+				standby-ddr-off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			vdd_ddr:buck2{
+			vdd_ddr: buck2 {
 				regulator-name = "vdd_ddr";
 				regulator-min-microvolt = <1350000>;
 				regulator-max-microvolt = <1350000>;
 				regulator-always-on;
 				regulator-over-current-protection;
 
-				standby-ddr-off{
+				standby-ddr-off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			vdd:buck3{
+			vdd: buck3 {
 				regulator-name = "vdd";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
@@ -396,113 +347,113 @@
 				regulator-over-current-protection;
 			};
 
-			vddcore:buck4{
+			vddcore: buck4 {
 				regulator-name = "vddcore";
 				regulator-min-microvolt = <1250000>;
 				regulator-max-microvolt = <1250000>;
 				regulator-always-on;
 				regulator-over-current-protection;
 
-				lplv-stop{
+				lplv-stop {
 					regulator-suspend-microvolt = <900000>;
 				};
 
-				lplv-stop2{
+				lplv-stop2 {
 					regulator-suspend-microvolt = <900000>;
 				};
 
-				standby-ddr-sr{
+				standby-ddr-sr {
 					regulator-off-in-suspend;
 				};
 
-				standby-ddr-off{
+				standby-ddr-off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			vdd_adc:ldo1{
+			vdd_adc: ldo1 {
 				regulator-name = "vdd_adc";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 
-				standby-ddr-sr{
+				standby-ddr-sr {
 					regulator-off-in-suspend;
 				};
 
-				standby-ddr-off{
+				standby-ddr-off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			unused1:ldo2{
+			unused1: ldo2 {
 				regulator-name = "ldo2";
 			};
 
-			unused2:ldo3{
+			unused2: ldo3 {
 				regulator-name = "ldo3";
 			};
 
-			vdd_usb:ldo4{
+			vdd_usb: ldo4 {
 				regulator-name = "vdd_usb";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 
-				standby-ddr-sr{
+				standby-ddr-sr {
 					regulator-off-in-suspend;
 				};
 
-				standby-ddr-off{
+				standby-ddr-off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			vdd_sd:ldo5{
+			vdd_sd: ldo5 {
 				regulator-name = "vdd_sd";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 				st,regulator-warm-boot-on;
 
-				standby-ddr-sr{
+				standby-ddr-sr {
 					regulator-off-in-suspend;
 				};
 
-				standby-ddr-off{
+				standby-ddr-off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			v1v8_periph:ldo6{
+			v1v8_periph: ldo6 {
 				regulator-name = "v1v8_periph";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
 
-				standby-ddr-sr{
+				standby-ddr-sr {
 					regulator-off-in-suspend;
 				};
 
-				standby-ddr-off{
+				standby-ddr-off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			vref_ddr:vref_ddr{
+			vref_ddr: vref_ddr {
 				regulator-name = "vref_ddr";
 				regulator-always-on;
 
-				standby-ddr-sr{
+				standby-ddr-sr {
 					regulator-off-in-suspend;
 				};
 
-				standby-ddr-off{
+				standby-ddr-off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			bst_out:boost{
+			bst_out: boost {
 				regulator-name = "bst_out";
 			};
 
-			v3v3_sw:pwr_sw2{
+			v3v3_sw: pwr_sw2 {
 				regulator-name = "v3v3_sw";
 				regulator-active-discharge = <1>;
 				regulator-min-microvolt = <3300000>;
@@ -526,7 +477,7 @@
 
 	/* USER CODE BEGIN lptimer3 */
 
-	counter{
+	counter {
 		status = "okay";
 	};
 	/* USER CODE END lptimer3 */
@@ -538,24 +489,8 @@
 	status = "okay";
 
 	/* USER CODE BEGIN ltdc */
-	access-controllers-conf-nsec = <&etzpc DECPROT(STM32MP1_ETZPC_LTDC_ID, DECPROT_NS_RW, DECPROT_UNLOCK)>,
-			<&gpioa (GPIO_STM32_NSEC | TZPROT(15))>,
-			<&gpiob (GPIO_STM32_NSEC | TZPROT(6) | TZPROT(12))>,
-			<&gpioc (GPIO_STM32_NSEC | TZPROT(6) | TZPROT(7))>,
-			<&gpiod (GPIO_STM32_NSEC | TZPROT(5) | TZPROT(9) | TZPROT(10) | TZPROT(14))>,
-			<&gpioe (GPIO_STM32_NSEC | TZPROT(0) | TZPROT(7) | TZPROT(9) | TZPROT(13))>,
-			<&gpiof (GPIO_STM32_NSEC | TZPROT(1) | TZPROT(2) | TZPROT(3))>,
-			<&gpiog (GPIO_STM32_NSEC | TZPROT(0) | TZPROT(4) | TZPROT(7))>,
-			<&gpioh (GPIO_STM32_NSEC | TZPROT(9) | TZPROT(13) | TZPROT(14))>;
-	access-controllers-conf-sec = <&etzpc DECPROT(STM32MP1_ETZPC_LTDC_ID, DECPROT_NS_R_S_W, DECPROT_UNLOCK)>,
-			<&gpioa (TZPROT(15))>,
-			<&gpiob (TZPROT(6) | TZPROT(12))>,
-			<&gpioc (TZPROT(6) | TZPROT(7))>,
-			<&gpiod (TZPROT(5) | TZPROT(9) | TZPROT(10) | TZPROT(14))>,
-			<&gpioe (TZPROT(0) | TZPROT(7) | TZPROT(9) | TZPROT(13))>,
-			<&gpiof (TZPROT(1) | TZPROT(2) | TZPROT(3))>,
-			<&gpiog (TZPROT(0) | TZPROT(4) | TZPROT(7))>,
-			<&gpioh (TZPROT(9) | TZPROT(13) | TZPROT(14))>;
+	access-controllers-conf-nsec = <&etzpc DECPROT(STM32MP1_ETZPC_LTDC_ID, DECPROT_NS_RW, DECPROT_UNLOCK)>, <&gpioa (GPIO_STM32_NSEC | TZPROT(15))>, <&gpiob (GPIO_STM32_NSEC | TZPROT(6) | TZPROT(12))>, <&gpioc (GPIO_STM32_NSEC | TZPROT(6) | TZPROT(7))>, <&gpiod (GPIO_STM32_NSEC | TZPROT(5) | TZPROT(9) | TZPROT(10) | TZPROT(14))>, <&gpioe (GPIO_STM32_NSEC | TZPROT(0) | TZPROT(7) | TZPROT(9) | TZPROT(13))>, <&gpiof (GPIO_STM32_NSEC | TZPROT(1) | TZPROT(2) | TZPROT(3))>, <&gpiog (GPIO_STM32_NSEC | TZPROT(0) | TZPROT(4) | TZPROT(7))>, <&gpioh (GPIO_STM32_NSEC | TZPROT(9) | TZPROT(13) | TZPROT(14))>;
+	access-controllers-conf-sec = <&etzpc DECPROT(STM32MP1_ETZPC_LTDC_ID, DECPROT_NS_R_S_W, DECPROT_UNLOCK)>, <&gpioa (TZPROT(15))>, <&gpiob (TZPROT(6) | TZPROT(12))>, <&gpioc (TZPROT(6) | TZPROT(7))>, <&gpiod (TZPROT(5) | TZPROT(9) | TZPROT(10) | TZPROT(14))>, <&gpioe (TZPROT(0) | TZPROT(7) | TZPROT(9) | TZPROT(13))>, <&gpiof (TZPROT(1) | TZPROT(2) | TZPROT(3))>, <&gpiog (TZPROT(0) | TZPROT(4) | TZPROT(7))>, <&gpioh (TZPROT(9) | TZPROT(13) | TZPROT(14))>;
 	/* USER CODE END ltdc */
 };
 
@@ -570,14 +505,7 @@
 	status = "okay";
 
 	/* USER CODE BEGIN pwr_regulators */
-	system_suspend_supported_soc_modes = <
-		STM32_PM_CSLEEP_RUN
-		STM32_PM_CSTOP_ALLOW_LP_STOP
-		STM32_PM_CSTOP_ALLOW_LPLV_STOP
-		STM32_PM_CSTOP_ALLOW_LPLV_STOP2
-		STM32_PM_CSTOP_ALLOW_STANDBY_DDR_SR
-	>;
-	system_off_soc_mode = <STM32_PM_SHUTDOWN>;
+	system_suspend_supported_soc_modes = < STM32_PM_CSLEEP_RUN STM32_PM_CSTOP_ALLOW_LP_STOP STM32_PM_CSTOP_ALLOW_LPLV_STOP STM32_PM_CSTANDBY_ALLOW_LPLV_STOP2 STM32_PM_CSTANDBY_ALLOW_STANDBY_DDR_SR >;
 	vdd-supply = <&vdd>;
 	vdd_3v3_usbfs-supply = <&vdd_usb>;
 	/* USER CODE END pwr_regulators */
@@ -604,7 +532,6 @@
 		CLK_I2C4_HSI
 		CLK_USBO_USBPHY
 		CLK_ADC1_CKPER
-		CLK_ADC2_CKPER
 		CLK_I2C12_HSI
 		CLK_I2C5_HSI
 		CLK_UART2_HSI
@@ -613,6 +540,7 @@
 		CLK_SAES_AXI
 		CLK_DCMIPP_PLL2Q
 		CLK_LPTIM3_PCLK3
+		CLK_LPTIM45_PCLK3
 	>;
 	st,clkdiv = <
 		DIV(DIV_MPU, 1)
@@ -717,67 +645,39 @@
 				st,pll = < &pll1_cfg1 >;
 			};
 			/* USER CODE BEGIN rcc_st-ck_mpu */
-
-				cfg_2 {
-					hz = < 1000000000 >;
-					st,clksrc = < CLK_MPU_PLL1P >;
-					st,pll = < &pll1_cfg2 >;
-				};
-						
-				cfg_3{
-					hz = <900000000>;
-					st,clksrc = <CLK_MPU_PLL1P>;
-					st,pll = <&pll1_cfg3>;
-				};
+            cfg_2 {
+            	hz = < 1000000000 >;
+            	st,clksrc = < CLK_MPU_PLL1P >;
+            	st,pll = < &pll1_cfg2 >;
+            };
+            		
+            cfg_3{
+            	hz = <900000000>;
+            	st,clksrc = <CLK_MPU_PLL1P>;
+            	st,pll = <&pll1_cfg3>;
+            };
 			/* USER CODE END rcc_st-ck_mpu */
-		};
-
-		/* CK_AXI clock config for MP13 */
-		st,ck_axi {
-
-			cfg_1 {
-				hz = < 266500000 >;
-				st,clksrc = < CLK_AXI_PLL2P >;
-				st,clkdiv = < DIV(DIV_AXI, 0) >;
-				st,pll = < &pll2_cfg1 >;
-			};
-			/* USER CODE BEGIN rcc_st-ck_axi */
-			/* USER CODE END rcc_st-ck_axi */
-		};
-
-		/* CK_MLAHBS clock config for MP13 */
-		st,ck_mlahbs {
-
-			cfg_1 {
-				hz = < 208877929 >;
-				st,clksrc = < CLK_MLAHBS_PLL3 >;
-				st,clkdiv = < DIV(DIV_MLAHB, 0) >;
-				st,pll = < &pll3_cfg1 >;
-			};
-
-			/* USER CODE BEGIN rcc_st-ck_mlahbs */
-			/* USER CODE END rcc_st-ck_mlahbs */
 		};
 	};
 
 	/* USER CODE BEGIN rcc */
 
-	pll1:st,pll@0{
+	pll1: st,pll@0 {
 		compatible = "st,stm32mp1-pll";
 		reg = <0>;
 		st,pll = <&pll1_cfg1>;
 
-		pll1_cfg1:pll1_cfg1{
+		pll1_cfg1: pll1_cfg1 {
 			st,pll_vco = <&pll1_vco_1300Mhz>;
 			st,pll_div_pqr = <0 1 1>;
 		};
 
-		pll1_cfg2:pll1_cfg2{
+		pll1_cfg2: pll1_cfg2 {
 			st,pll_vco = <&pll1_vco_2000Mhz>;
 			st,pll_div_pqr = <0 1 1>;
 		};
 
-		pll1_cfg3:pll1_cfg3{
+		pll1_cfg3: pll1_cfg3 {
 			st,pll_vco = <&pll1_vco_1800Mhz>;
 			st,pll_div_pqr = <0 1 1>;
 		};
@@ -827,18 +727,11 @@
 	st,tamp-passive-sample-clk-div = <16384>;
 	wakeup-source;
 
-	tamp-button{
+	tamp-button {
 		tamper-gpios = <&gpioa 6 0>;
 		st,tamp-mode = <TAMPER_CONFIRMED_MODE>;
 		st,tamp-id = <2>;
 		status = "okay";
-	};
-
-	tamp-active{
-		tamper-gpios = <&gpioc 0 0>, <&gpioi 0 0>;
-		st,tamp-mode = <TAMPER_CONFIRMED_MODE>;
-		st,tamp-id = <3>, <1>;
-		status = "disabled";
 	};
 	/* USER CODE END tamp */
 };
@@ -848,7 +741,7 @@
 
 	/* USER CODE BEGIN timers12 */
 
-	counter{
+	counter {
 		status = "okay";
 	};
 	/* USER CODE END timers12 */
@@ -861,11 +754,11 @@
 };
 
 &gpioa {
-	st,protreg = < (TZPROT(6)) >;
+	st,protreg = <TZPROT(6)>;
 };
 
 &gpioi {
-	st,protreg = < (TZPROT(2) | TZPROT(3)) >;
+	st,protreg = <(TZPROT(2) | TZPROT(3))>;
 };
 
 &hse_monitor {
@@ -877,12 +770,11 @@
 };
 
 &osc_calibration {
-
-	csi-calibration{
+	csi-calibration {
 		status = "okay";
 	};
 
-	hsi-calibration{
+	hsi-calibration {
 		status = "okay";
 	};
 };
@@ -893,43 +785,42 @@
 };
 
 &scmi_regu {
-
-	voltd-vddcpu{
+	voltd-vddcpu {
 		reg = <VOLTD_SCMI_STPMIC1_BUCK1>;
 		voltd-supply = <&vddcpu>;
 	};
 
-	voltd-vdd{
+	voltd-vdd {
 		reg = <VOLTD_SCMI_STPMIC1_BUCK3>;
 		voltd-supply = <&vdd>;
 	};
 
-	voltd-vddcore{
+	voltd-vddcore {
 		reg = <VOLTD_SCMI_STPMIC1_BUCK4>;
 		voltd-supply = <&vddcore>;
 	};
 
-	voltd-vdd-adc{
+	voltd-vdd-adc {
 		reg = <VOLTD_SCMI_STPMIC1_LDO1>;
 		voltd-supply = <&vdd_adc>;
 	};
 
-	voltd-vdd-usb{
+	voltd-vdd-usb {
 		reg = <VOLTD_SCMI_STPMIC1_LDO4>;
 		voltd-supply = <&vdd_usb>;
 	};
 
-	voltd-vdd-sd{
+	voltd-vdd-sd {
 		reg = <VOLTD_SCMI_STPMIC1_LDO5>;
 		voltd-supply = <&vdd_sd>;
 	};
 
-	voltd-v1v8-periph{
+	voltd-v1v8-periph {
 		reg = <VOLTD_SCMI_STPMIC1_LDO6>;
 		voltd-supply = <&v1v8_periph>;
 	};
 
-	voltd-v3v3-sw{
+	voltd-v3v3-sw {
 		reg = <VOLTD_SCMI_STPMIC1_PWR_SW2>;
 		voltd-supply = <&v3v3_sw>;
 	};
@@ -949,8 +840,9 @@
 
 &uart4 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&uart4_pins_a>;
+	pinctrl-0 = <&uart4_pins_mx>;
 	status = "okay";
 };
+
 /* USER CODE END addons */
 
