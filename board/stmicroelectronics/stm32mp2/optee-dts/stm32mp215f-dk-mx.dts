@@ -25,7 +25,7 @@
 /* USER CODE END includes */
 
 / {
-	model = "STMicroelectronics STM32MP215F-DK STM32CubeMX board - openstlinux-6.6-yocto-scarthgap-mpu-v26.02.18";
+	model = "STMicroelectronics STM32MP215F-DK STM32CubeMX board - openstlinux-6.18-yocto-wrynose-mpu-v26.11.06";
 	compatible = "st,stm32mp215f-dk-mx", "st,stm32mp215f-dk", "st,stm32mp215";
 
 	memory@80000000 {
@@ -37,19 +37,18 @@
 	};
 
 	/* USER CODE BEGIN root */
-
-	aliases{
+	aliases {
 		serial0 = &usart2;
 	};
 
-	chosen{
+	chosen {
 		stdout-path = "serial0:115200n8";
 	};
 
-	shadow-prov{
+	shadow-prov {
 		compatible = "st,provisioning";
 
-		hconf1_prov{
+		hconf1_prov {
 			nvmem-cells = <&hconf1_otp>;
 			st,shadow-value = <0x00008DB6>;
 		};
@@ -90,6 +89,13 @@
 
 	/* USER CODE BEGIN pinctrl_z */
 	/* USER CODE END pinctrl_z */
+};
+
+&tamp {
+	status = "okay";
+
+	/* USER CODE BEGIN tamp */
+	/* USER CODE END tamp */
 };
 
 &bsec {
@@ -139,7 +145,7 @@
 	#address-cells = <1>;
 	#size-cells = <0>;
 
-	pmic2:pmic@33{
+	pmic2: pmic@33 {
 		compatible = "st,stpmic2l";
 		reg = <0x33>;
 		interrupts-extended = <&exti1 52 IRQ_TYPE_EDGE_FALLING>;
@@ -148,10 +154,10 @@
 		st,notif-it-id = <0 1>;
 		status = "okay";
 
-		regulators{
+		regulators {
 			compatible = "st,stpmic2-regulators";
 
-			vddcore:buck1{
+			vddcore: buck1 {
 				regulator-name = "vddcore";
 				regulator-min-microvolt = <820000>;
 				regulator-max-microvolt = <820000>;
@@ -159,26 +165,26 @@
 				st,pwrctrl-sel = <1>;
 				st,pwrctrl-enable;
 
-				default{
+				default {
 					regulator-on-in-suspend;
 					regulator-suspend-microvolt = <820000>;
 				};
 
-				lplv{
+				lplv {
 					regulator-on-in-suspend;
 					regulator-suspend-microvolt = <670000>;
 				};
 
-				standby{
+				standby {
 					regulator-off-in-suspend;
 				};
 
-				off{
+				off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			vdd2_ddr:buck2{
+			vdd2_ddr: buck2 {
 				regulator-name = "vdd2_ddr";
 				regulator-min-microvolt = <1100000>;
 				regulator-max-microvolt = <1100000>;
@@ -186,27 +192,27 @@
 				st,pwrctrl-sel = <1>;
 				st,pwrctrl-enable;
 
-				default{
+				default {
 					regulator-on-in-suspend;
 					regulator-suspend-microvolt = <1100000>;
 				};
 
-				lplv{
+				lplv {
 					regulator-on-in-suspend;
 					regulator-suspend-microvolt = <1100000>;
 				};
 
-				standby{
+				standby {
 					regulator-on-in-suspend;
 					regulator-suspend-microvolt = <1100000>;
 				};
 
-				off{
+				off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			vddcpu:buck3{
+			vddcpu: buck3 {
 				regulator-name = "vddcpu";
 				regulator-min-microvolt = <800000>;
 				regulator-max-microvolt = <910000>;
@@ -214,24 +220,24 @@
 				st,pwrctrl-sel = <2>;
 				st,pwrctrl-enable;
 
-				default{
+				default {
 					regulator-off-in-suspend;
 				};
 
-				lplv{
+				lplv {
 					regulator-off-in-suspend;
 				};
 
-				standby{
+				standby {
 					regulator-off-in-suspend;
 				};
 
-				off{
+				off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			vdda1v8_aon:ldo1{
+			vdda1v8_aon: ldo1 {
 				regulator-name = "vdda1v8_aon";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
@@ -239,7 +245,7 @@
 				st,mask-reset;
 			};
 
-			vddio_pmic:ldo2{
+			vddio_pmic: ldo2 {
 				regulator-name = "vddio_pmic";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
@@ -247,7 +253,7 @@
 				st,mask-reset;
 			};
 
-			vdd1_ddr:ldo3{
+			vdd1_ddr: ldo3 {
 				regulator-name = "vdd1_ddr";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
@@ -255,40 +261,42 @@
 				st,pwrctrl-sel = <1>;
 				st,pwrctrl-enable;
 
-				default{
+				default {
 					regulator-on-in-suspend;
 					regulator-suspend-microvolt = <1800000>;
 				};
 
-				lplv{
+				lplv {
 					regulator-on-in-suspend;
 					regulator-suspend-microvolt = <1800000>;
 				};
 
-				standby{
+				standby {
 					regulator-on-in-suspend;
 					regulator-suspend-microvolt = <1800000>;
 				};
 
-				off{
+				off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			vdd3v3_usb:ldo4{
+			vdd3v3_usb: ldo4 {
 				regulator-name = "vdd3v3_usb";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 				regulator-over-current-protection;
+
 				standby {
-                	regulator-off-in-suspend;
-                };
-                off {
-                	regulator-off-in-suspend;
-                };
+					regulator-off-in-suspend;
+				};
+
+				off {
+					regulator-off-in-suspend;
+				};
 			};
 
-			vdd_flash:ldo5{
+			vdd_flash: ldo5 {
 				regulator-name = "vdd_flash";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
@@ -297,7 +305,7 @@
 				st,pwrctrl-reset;
 			};
 
-			vdda_1v8:ldo6{
+			vdda_1v8: ldo6 {
 				regulator-name = "vdda_1v8";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
@@ -305,39 +313,40 @@
 				st,pwrctrl-sel = <1>;
 				st,pwrctrl-enable;
 
-				default{
+				default {
 					regulator-on-in-suspend;
 					regulator-suspend-microvolt = <1800000>;
 				};
 
-				lplv{
+				lplv {
 					regulator-on-in-suspend;
 					regulator-suspend-microvolt = <1800000>;
 				};
 
-				standby{
+				standby {
 					regulator-off-in-suspend;
 				};
 
-				off{
+				off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			v3v3:gpo1{
+			v3v3: gpo1 {
 				regulator-name = "v3v3";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
-				standby{
+
+				standby {
 					regulator-off-in-suspend;
 				};
 
-				off{
+				off {
 					regulator-off-in-suspend;
 				};
 			};
 
-			v_gpo3:gpo3{
+			v_gpo3: gpo3 {
 				regulator-name = "gpo3";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
@@ -345,19 +354,19 @@
 				st,pwrctrl-sel = <1>;
 				st,pwrctrl-enable;
 
-				default{
+				default {
 					regulator-on-in-suspend;
 				};
 
-				lplv{
+				lplv {
 					regulator-on-in-suspend;
 				};
 
-				standby{
+				standby {
 					regulator-on-in-suspend;
 				};
 
-				off{
+				off {
 					regulator-off-in-suspend;
 				};
 			};
@@ -382,7 +391,7 @@
 };
 
 &ltdc {
-	status = "disabled";
+	status = "okay";
 
 	/* USER CODE BEGIN ltdc */
 	/* USER CODE END ltdc */
@@ -392,8 +401,12 @@
 	status = "okay";
 
 	/*Restriction: "memory-region" property is not managed - please to use User-Section if needed*/
+	mboxes = <&ipcc1 0x100>, <&ipcc1 0x101>, <&ipcc1 2>;
+	mbox-names = "vq0", "vq1", "shutdown";
 
 	/* USER CODE BEGIN m33_rproc */
+	compatible = "st,stm32mp2-m33-tee";
+	memory-region = <&cm33_cube_fw>, <&cm33_cube_data>, <&ipc_shmem>, <&tfm_code>, <&tfm_data>, <&cm33_sram1>;
 	/* USER CODE END m33_rproc */
 };
 
@@ -410,31 +423,31 @@
 	/* USER CODE BEGIN pwr */
 	wakeup-gpios = <&gpioa 0 GPIO_ACTIVE_HIGH>, <0>, <0>, <0>, <0>, <0>;
 
-	vdda18adc{
+	vdda18adc {
 		status = "okay";
 		regulator-min-microvolt = <1800000>;
 		regulator-max-microvolt = <1800000>;
 		vdda18adc-supply = <&vdda_1v8>;
 	};
 
-	vddio1{
+	vddio1 {
 		status = "okay";
 		vddio1-supply = <&vddio_pmic>;
 	};
 
-	vddio2{
+	vddio2 {
 		status = "okay";
 		vddio2-supply = <&vdda_1v8>;
 		regulator-always-on;
 	};
 
-	vddio3{
+	vddio3 {
 		status = "okay";
 		vddio3-supply = <&vddio_pmic>;
 		regulator-always-on;
 	};
 
-	vddio{
+	vddio {
 		status = "okay";
 		vdd-supply = <&vddio_pmic>;
 	};
@@ -447,16 +460,14 @@
 	/* USER CODE BEGIN rcc */
 	st,c1msrd = <2>;
 
-	st,clk_opp{
-
-		st,ck_cpu1{
-
-			cfg_1{
+	st,clk_opp {
+		st,ck_cpu1 {
+			cfg_1 {
 				hz = <1200000000>;
 				st,pll = <&pll1_cfg_1200MHz>;
 			};
 
-			cfg_2{
+			cfg_2 {
 				hz = <1500000000>;
 				st,pll = <&pll1_cfg_1500MHz>;
 			};
@@ -486,15 +497,7 @@
 	/* USER CODE END serc */
 };
 
-&tamp {
-	status = "okay";
-
-	/* USER CODE BEGIN tamp */
-	/* USER CODE END tamp */
-};
-
 /* USER CODE BEGIN addons */
-
 &cpu0 {
 	cpu-supply = <&vddcpu>;
 };
@@ -504,34 +507,32 @@
 };
 
 &scmi_regulator {
-
-	regulators{
-
-		regulator@5{
+	regulators {
+		regulator@5 {
 			reg = <VOLTD_SCMI_STPMIC_BUCK1>;
 			voltd-supply = <&vddcore>;
 		};
 
-		regulator@f{
+		regulator@f {
 			reg = <VOLTD_SCMI_STPMIC_LDO4>;
 			voltd-supply = <&vdd3v3_usb>;
 		};
 
-		regulator@10{
+		regulator@10 {
 			reg = <VOLTD_SCMI_STPMIC_LDO5>;
 			voltd-supply = <&vdd_flash>;
 		};
 
-		regulator@11{
+		regulator@11 {
 			reg = <VOLTD_SCMI_STPMIC_LDO6>;
 			voltd-supply = <&vdda_1v8>;
 		};
 
-		regulator@15{
+		regulator@15 {
 			reg = <VOLTD_SCMI_STPMIC_GPO1>;
 			voltd-supply = <&v3v3>;
 		};
-	};
+        };
 };
 
 &usart2 {

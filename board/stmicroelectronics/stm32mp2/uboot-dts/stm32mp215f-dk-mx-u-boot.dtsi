@@ -16,13 +16,12 @@
 / {
 
 	/* USER CODE BEGIN root */
-
-	config{
+	config {
 		u-boot,boot-led = "led-blue";
 		u-boot,mmc-env-partition = "u-boot-env";
 	};
 
-	fwu-mdata{
+	fwu-mdata {
 		compatible = "u-boot,fwu-mdata-gpt";
 		fwu-mdata-store = <&sdmmc1>;
 	};
@@ -38,13 +37,18 @@
 }; /*root*/
 
 /* USER CODE BEGIN addons */
+&ltdc {
+	clocks = <&rcc CK_BUS_LTDC>, <&rcc CK_KER_LTDC>;
+	clock-names = "bus", "lcd";
+	bootph-all;
+};
 
 &usart2 {
 	bootph-all;
 };
 
 &usbotg_hs {
-  	/delete-node/ port;
+	/delete-node/ port;
 };
 /* USER CODE END addons */
 

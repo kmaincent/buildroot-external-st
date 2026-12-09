@@ -16,17 +16,16 @@
 / {
 
 	/* USER CODE BEGIN root */
-
-	aliases{
+	aliases {
 		spi0 = &ospi1;
 	};
 
-	config{
+	config {
 		u-boot,boot-led = "led-blue";
 		u-boot,mmc-env-partition = "u-boot-env";
 	};
 
-	fwu-mdata{
+	fwu-mdata {
 		compatible = "u-boot,fwu-mdata-gpt";
 		fwu-mdata-store = <&sdmmc1>;
 	};
@@ -41,14 +40,12 @@
 }; /*root*/
 
 /* USER CODE BEGIN addons */
-
+/* Remove USB Type-C related nodes */
+/delete-node/ &i2c1;
+/delete-node/ &ucpd;
 &dwc3 {
 	dr_mode = "peripheral";
 	/delete-node/ port;
-};
-
-&i2c_rpmsg {
-	/delete-node/ typec@35;
 };
 
 &usart2 {

@@ -24,7 +24,7 @@
 /* USER CODE END includes */
 
 / {
-	model = "STMicroelectronics STM32MP215F-DK STM32CubeMX board - openstlinux-6.6-yocto-scarthgap-mpu-v26.02.18";
+	model = "STMicroelectronics STM32MP215F-DK STM32CubeMX board - openstlinux-6.18-yocto-wrynose-mpu-v26.11.06";
 	compatible = "st,stm32mp215f-dk-mx", "st,stm32mp215f-dk", "st,stm32mp215";
 
 	memory@80000000 {
@@ -36,19 +36,18 @@
 	};
 
 	/* USER CODE BEGIN root */
-
-	aliases{
+	aliases {
 		serial0 = &usart2;
 	};
 
-	chosen{
+	chosen {
 		stdout-path = "serial0:115200n8";
 	};
 
-	shadow-prov{
+	shadow-prov {
 		compatible = "st,provisioning";
 
-		hconf1_prov{
+		hconf1_prov {
 			nvmem-cells = <&hconf1_otp>;
 			st,shadow-value = <0x00008000>;
 		};
@@ -114,8 +113,7 @@
 	status = "okay";
 
 	/* USER CODE BEGIN bsec */
-
-	board_id:board_id@3d8{
+	board_id: board-id@3d8 {
 		reg = <0x3d8 0x4>;
 	};
 	/* USER CODE END bsec */
@@ -150,35 +148,35 @@
 	#address-cells = <1>;
 	#size-cells = <0>;
 
-	pmic2:pmic@33{
+	pmic2: pmic@33 {
 		compatible = "st,stpmic2l";
 		reg = <0x33>;
 		status = "okay";
 
-		regulators{
+		regulators {
 			compatible = "st,stpmic2-regulators";
 
-			vddcore:buck1{
+			vddcore: buck1 {
 				regulator-name = "vddcore";
 				regulator-min-microvolt = <820000>;
 				regulator-max-microvolt = <820000>;
 				regulator-always-on;
 			};
 
-			vdd2_ddr:buck2{
+			vdd2_ddr: buck2 {
 				regulator-name = "vdd2_ddr";
 				regulator-min-microvolt = <1100000>;
 				regulator-max-microvolt = <1100000>;
 			};
 
-			vddcpu:buck3{
+			vddcpu: buck3 {
 				regulator-name = "vddcpu";
 				regulator-min-microvolt = <800000>;
 				regulator-max-microvolt = <910000>;
 				regulator-always-on;
 			};
 
-			vdda1v8_aon:ldo1{
+			vdda1v8_aon: ldo1 {
 				regulator-name = "vdda1v8_aon";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
@@ -186,7 +184,7 @@
 				st,mask-reset;
 			};
 
-			vddio_pmic:ldo2{
+			vddio_pmic: ldo2 {
 				regulator-name = "vddio_pmic";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
@@ -194,32 +192,32 @@
 				st,mask-reset;
 			};
 
-			vdd1_ddr:ldo3{
+			vdd1_ddr: ldo3 {
 				regulator-name = "vdd1_ddr";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
 			};
 
-			vdd3v3_usb:ldo4{
+			vdd3v3_usb: ldo4 {
 				regulator-name = "vdd3v3_usb";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 			};
 
-			vdd_flash:ldo5{
+			vdd_flash: ldo5 {
 				regulator-name = "vdd_flash";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 			};
 
-			vdda_1v8:ldo6{
+			vdda_1v8: ldo6 {
 				regulator-name = "vdda_1v8";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
 				regulator-always-on;
 			};
 
-			v3v3:gpo1{
+			v3v3: gpo1 {
 				regulator-name = "v3v3";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
@@ -249,20 +247,19 @@
 	status = "okay";
 
 	/* USER CODE BEGIN pwr */
-
-	vddio1{
+	vddio1 {
 		vddio1-supply = <&vddio_pmic>;
 	};
 
-	vddio2{
+	vddio2 {
 		vddio2-supply = <&vdda_1v8>;
 	};
 
-	vddio3{
+	vddio3 {
 		vddio3-supply = <&vddio_pmic>;
 	};
 
-	vddio{
+	vddio {
 		vdd-supply = <&vddio_pmic>;
 	};
 	/* USER CODE END pwr */

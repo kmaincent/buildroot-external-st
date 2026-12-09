@@ -15,7 +15,6 @@
 		ranges;
 
 		/* USER CODE BEGIN reserved-memory */
-		/* Internal RAM reserved memory declaration */
 		tfa_bl31: tfa-bl31@a000000 {
 			reg = <0x0 0xa000000 0x0 0x20000>;
 			no-map;
@@ -66,7 +65,6 @@
 			no-map;
 		};
 
-		/* Backup RAM reserved memory declaration */
 		bl31_lowpower: bl31-lowpower@42000000 {
 			reg = <0x0 0x42000000 0x0 0x1000>;
 			no-map;
@@ -77,13 +75,11 @@
 			no-map;
 		};
 
-		/* Octo Memory Manager reserved memory declaration */
 		mm_ospi1: mm-ospi@60000000 {
 			reg = <0x0 0x60000000 0x0 0x10000000>;
 			no-map;
 		};
 
-		/* DDR reserved memory declaration */
 		tfm_code: tfm-code@80000000 {
 			reg = <0x0 0x80000000 0x0 0x100000>;
 			no-map;
@@ -148,11 +144,10 @@
 			no-map;
 		};
 
-		/* global autoconfigured region for contiguous allocations */
 		linux,cma {
 			compatible = "shared-dma-pool";
 			reusable;
-			alloc-ranges = <0 0x80000000 0 0x80000000>;
+			alloc-ranges = <0 0x80000000 0 0x7fffe000>;
 			size = <0x0 0x8000000>;
 			alignment = <0x0 0x2000>;
 			linux,cma-default;

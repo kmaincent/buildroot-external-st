@@ -18,14 +18,14 @@
 
 /* USER CODE BEGIN includes */
 #include <dt-bindings/gpio/gpio.h>
-#include <dt-bindings/leds/common.h>
 #include <dt-bindings/input/input.h>
-#include <dt-bindings/rtc/rtc-stm32.h>
+#include <dt-bindings/leds/common.h>
+#include <dt-bindings/media/video-interfaces.h>
 #include "stm32mp21-pinctrl.dtsi"
 /* USER CODE END includes */
 
 / {
-	model = "STMicroelectronics STM32MP215F-DK STM32CubeMX board - openstlinux-6.6-yocto-scarthgap-mpu-v26.02.18";
+	model = "STMicroelectronics STM32MP215F-DK STM32CubeMX board - openstlinux-6.18-yocto-wrynose-mpu-v26.11.06";
 	compatible = "st,stm32mp215f-dk-mx", "st,stm32mp215f-dk", "st,stm32mp215";
 
 	memory@80000000 {
@@ -37,63 +37,60 @@
 	};
 
 	/* USER CODE BEGIN root */
-
-	aliases{
-		ethernet0 = &eth1;
+	aliases {
+		ethernet0 = &ethernet1;
 		serial0 = &usart2;
 		serial1 = &usart6;
 		serial2 = &uart4;
 		serial3 = &usart1;
 	};
 
-	chosen{
+	chosen {
 		stdout-path = "serial0:115200n8";
 		#address-cells = <2>;
 		#size-cells = <2>;
 		ranges;
 	};
 
-	dmic0:dmic-0{
+	dmic0: dmic-0 {
 		compatible = "dmic-codec";
-		#sound-dai-cells = <1>;
+		#sound-dai-cells = <0>;
 		sound-name-prefix = "dmic0";
 		vref-supply = <&scmi_v3v3>;
 		status = "okay";
 
-		port{
-
-			dmic0_endpoint:endpoint{
+		port {
+			dmic0_endpoint: endpoint {
 				remote-endpoint = <&mdf_endpoint0>;
 			};
 		};
 	};
 
-	dmic1:dmic-1{
+	dmic1: dmic-1 {
 		compatible = "dmic-codec";
-		#sound-dai-cells = <1>;
+		#sound-dai-cells = <0>;
 		sound-name-prefix = "dmic1";
 		vref-supply = <&scmi_v3v3>;
 		status = "okay";
 
-		port{
-
-			dmic1_endpoint:endpoint{
+		port {
+			dmic1_endpoint: endpoint {
 				remote-endpoint = <&mdf_endpoint1>;
 			};
 		};
 	};
 
-	gpio-keys{
+	gpio-keys {
 		compatible = "gpio-keys";
 
-		button-user-1{
+		button-user-1 {
 			label = "User-1";
 			linux,code = <BTN_1>;
 			gpios = <&gpioc 4 GPIO_ACTIVE_HIGH>;
 			status = "okay";
 		};
 
-		button-wake-up{
+		button-wake-up {
 			label = "wake-up";
 			linux,code = <KEY_WAKEUP>;
 			interrupts-extended = <&optee 0>;
@@ -102,10 +99,10 @@
 		};
 	};
 
-	gpio-leds{
+	gpio-leds {
 		compatible = "gpio-leds";
 
-		led-blue{
+		led-blue {
 			function = LED_FUNCTION_HEARTBEAT;
 			color = <LED_COLOR_ID_BLUE>;
 			gpios = <&gpioz 3 GPIO_ACTIVE_HIGH>;
@@ -114,91 +111,95 @@
 		};
 	};
 
-	panel_backlight:panel-backlight{
+	lpddr_channel: sdram-channel-0 {
+		compatible = "jedec,lpddr4-channel";
+		io-width = <16>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+
+	panel_backlight: panel-backlight {
 		compatible = "gpio-backlight";
 		gpios = <&gpiof 9 GPIO_ACTIVE_HIGH>;
 		default-on;
 		status = "okay";
 	};
 
-	panel_rgb:panel-rgb{
-		compatible = "panel-dpi";
+	panel_rgb: panel-rgb {
+		compatible = "rocktech,rk043fn48h";
 		enable-gpios = <&gpiog 4 GPIO_ACTIVE_HIGH>;
 		backlight = <&panel_backlight>;
 		power-supply = <&scmi_v3v3>;
-		data-mapping = "bgr666";
 		status = "okay";
 		width-mm = <105>;
 		height-mm = <67>;
 
-		port{
-
-			panel_in_rgb:endpoint{
+		port {
+			panel_in_rgb: endpoint {
 				remote-endpoint = <&ltdc_out_rgb>;
 			};
 		};
 
-		panel-timing{
+		panel-timing {
 			clock-frequency = <10000000>;
 			hactive = <480>;
-			vactive = <272>;
-			hsync-len = <52>;
+			hback-porch = <43>;
 			hfront-porch = <10>;
-			hback-porch = <10>;
-			vsync-len = <10>;
-			vfront-porch = <10>;
-			vback-porch = <10>;
+			hsync-len = <1>;
 			hsync-active = <0>;
+			vactive = <272>;
+			vback-porch = <26>;
+			vfront-porch = <4>;
+			vsync-len = <10>;
 			vsync-active = <0>;
 			de-active = <1>;
 			pixelclk-active = <1>;
 		};
 	};
 
-	sound{
+	sound {
 		compatible = "audio-graph-card";
 		label = "STM32MP21-DK";
 		dais = <&mdf1_port0 &mdf1_port1>;
 		status = "okay";
 	};
 
-	typec{
+	typec {
 		compatible = "adc-usb-c-connector";
-		io-channels = <&vdiv_cc1>, <&vdiv_cc2>;
+		io-channels = <&vdiv_cc1 0>, <&vdiv_cc2 0>;
 		io-channel-names = "cc1", "cc2";
 
-		connector{
+		connector {
 			compatible = "usb-c-connector";
 			label = "USB-C";
 			data-role = "device";
 			power-role = "sink";
 
-			port{
-
-				usb_c_port:endpoint{
+			port {
+				usb_c_port: endpoint {
 					remote-endpoint = <&usb_c_device_port>;
 				};
 			};
 		};
 	};
 
-	vdiv_cc1:voltage-divider-cc1{
+	vdiv_cc1: voltage-divider-cc1 {
 		compatible = "voltage-divider";
-		#io-channel-cells = <0>;
+		#io-channel-cells = <1>;
 		io-channels = <&adc1 0>;
 		output-ohms = <3900>;
 		full-ohms = <5100>;
 	};
 
-	vdiv_cc2:voltage-divider-cc2{
+	vdiv_cc2: voltage-divider-cc2 {
 		compatible = "voltage-divider";
-		#io-channel-cells = <0>;
+		#io-channel-cells = <1>;
 		io-channels = <&adc1 1>;
 		output-ohms = <3900>;
 		full-ohms = <5100>;
 	};
 
-	wifi_pwrseq:wifi-pwrseq{
+	wifi_pwrseq: wifi-pwrseq {
 		compatible = "mmc-pwrseq-simple";
 		reset-gpios = <&gpiob 2 GPIO_ACTIVE_LOW>;
 		clocks = <&rtc>;
@@ -209,8 +210,7 @@
 	clocks{
 
 		/* USER CODE BEGIN clocks */
-
-		clk_ext_camera:clk-ext-camera{
+		clk_ext_camera: clk-ext-camera {
 			#clock-cells = <0>;
 			compatible = "fixed-clock";
 			clock-frequency = <24000000>;
@@ -326,21 +326,13 @@
 			bias-disable;
 			drive-push-pull;
 			slew-rate = <0>;
-			st,io-clk-edge = <0>;
-			st,io-retime = <1>;
-			st,io-delay-path = <0>;
-			st,io-delay = <0>;
+			st,io-sync = "data on rising edge";
 		};
 		pins2 {
 			pinmux = <STM32_PINMUX('F', 12, AF13)>; /* LTDC_CLK */
 			bias-disable;
 			drive-push-pull;
-			slew-rate = <1>;
-			st,io-clk-edge = <0>;
-			st,io-retime = <0>;
-			st,io-delay-path = <0>;
-			st,io-clk-type = <0>;
-			st,io-delay = <0>;
+			slew-rate = <0>;
 		};
 	};
 
@@ -504,10 +496,10 @@
 	vdda-supply = <&scmi_vdda18adc>;
 	vref-supply = <&scmi_vdda_1v8>;
 
-	adc1:adc@0{
+	adc1: adc@0 {
 		status = "okay";
 
-		channel@0{
+		channel@0 {
 			reg = <0>;
 			st,min-sample-time-ns = <100>;
 		};
@@ -518,13 +510,6 @@
 		};
 	};
 	/* USER CODE END adc_1 */
-};
-
-&crc {
-	status = "okay";
-
-	/* USER CODE BEGIN crc */
-	/* USER CODE END crc */
 };
 
 &cryp1 {
@@ -538,27 +523,27 @@
 	status = "okay";
 
 	/* USER CODE BEGIN csi */
-	vdd-supply = <&scmi_vddcore>;
+	vdd-supply =  <&scmi_vddcore>;
 	vdda18-supply = <&scmi_vdda_1v8>;
 
-	ports{
+	ports {
 		#address-cells = <1>;
 		#size-cells = <0>;
 
-		port@0{
+		port@0 {
 			reg = <0>;
 
-			csi_sink:endpoint{
+			csi_sink: endpoint {
 				remote-endpoint = <&imx335_ep>;
 				data-lanes = <1 2>;
-				bus-type = <4>;
+				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
 			};
 		};
 
-		port@1{
+		port@1 {
 			reg = <1>;
 
-			csi_source:endpoint{
+			csi_source: endpoint {
 				remote-endpoint = <&dcmipp_0>;
 			};
 		};
@@ -570,44 +555,42 @@
 	status = "okay";
 
 	/* USER CODE BEGIN dcmipp */
-
-	port{
-
-		dcmipp_0:endpoint{
+	port {
+		dcmipp_0: endpoint {
 			remote-endpoint = <&csi_source>;
-			bus-type = <4>;
+			bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
 		};
 	};
 	/* USER CODE END dcmipp */
 };
 
-&eth1 {
+&ethernet1 {
 	pinctrl-names = "default", "sleep";
 	pinctrl-0 = <&eth1_clk_pins_mx>, <&eth1_mdio_pins_mx>, <&eth1_rmii_pins_mx>;
 	pinctrl-1 = <&eth1_clk_sleep_pins_mx>, <&eth1_mdio_sleep_pins_mx>, <&eth1_rmii_sleep_pins_mx>;
 	status = "okay";
 
-	/* USER CODE BEGIN eth1 */
+	/* USER CODE BEGIN ethernet1 */
 	phy-mode = "rmii";
 	max-speed = <100>;
 	phy-handle = <&phy0_eth1>;
 	phy-supply = <&scmi_v3v3>;
 	st,ext-phyclk;
 
-	mdio1{
+	mdio {
 		#address-cells = <1>;
 		#size-cells = <0>;
 		compatible = "snps,dwmac-mdio";
 
-		phy0_eth1:ethernet-phy@0{
+		phy0_eth1: ethernet-phy@0 {
 			compatible = "ethernet-phy-id0007.c131";
-			reset-gpios = <&gpioh 11 GPIO_ACTIVE_LOW>;
+			reset-gpios =  <&gpioh 11 GPIO_ACTIVE_LOW>;
 			reset-assert-us = <1000>;
 			reset-deassert-us = <30000>;
 			reg = <0>;
 		};
 	};
-	/* USER CODE END eth1 */
+	/* USER CODE END ethernet1 */
 };
 
 &hpdma {
@@ -646,21 +629,23 @@
 	/* USER CODE BEGIN i2c2 */
 	i2c-scl-rising-time-ns = <34>;
 	i2c-scl-falling-time-ns = <2>;
-	goodix:goodix-ts@5d{
+
+	goodix: goodix-ts@5d {
 		compatible = "goodix,gt911";
 		reg = <0x5d>;
-		pinctrl-names = "default";
+		pinctrl-names = "default", "sleep";
 		pinctrl-0 = <&goodix_pins_a>;
+		pinctrl-1 = <&goodix_sleep_pins_a>;
 		interrupt-parent = <&gpiof>;
 		interrupts = <4 IRQ_TYPE_EDGE_FALLING>;
 		AVDD28-supply = <&scmi_v3v3>;
 		VDDIO-supply = <&scmi_v3v3>;
 		touchscreen-size-x = <480>;
 		touchscreen-size-y = <272>;
-		status = "okay";
+		status = "okay" ;
 	};
 
-	imx335:camera@1a{
+	imx335: camera@1a {
 		compatible = "sony,imx335";
 		reg = <0x1a>;
 		clocks = <&clk_ext_camera>;
@@ -668,11 +653,10 @@
 		ovdd-supply = <&scmi_v3v3>;
 		dvdd-supply = <&scmi_v3v3>;
 		reset-gpios = <&gpiod 5 (GPIO_ACTIVE_LOW | GPIO_PUSH_PULL)>;
-		powerdown-gpios = <&gpiod 0 (GPIO_ACTIVE_HIGH | GPIO_PUSH_PULL)>;
+		status = "okay";
 
-		port{
-
-			imx335_ep:endpoint{
+		port {
+			imx335_ep: endpoint {
 				remote-endpoint = <&csi_sink>;
 				clock-lanes = <0>;
 				data-lanes = <1 2>;
@@ -694,8 +678,7 @@
 	status = "okay";
 
 	/* USER CODE BEGIN lptimer3 */
-
-	timer{
+	timer {
 		status = "okay";
 	};
 	/* USER CODE END lptimer3 */
@@ -708,12 +691,10 @@
 	status = "okay";
 
 	/* USER CODE BEGIN ltdc */
-    clocks = <&rcc CK_BUS_LTDC>, <&rcc CK_KER_LTDC>;
-    clock-names = "bus", "lcd";
-    bootph-all;
-	port{
+	bootph-some-ram;
 
-		ltdc_out_rgb:endpoint{
+	port {
+		ltdc_out_rgb: endpoint {
 			remote-endpoint = <&panel_in_rgb>;
 		};
 	};
@@ -728,9 +709,8 @@
 	mbox-names = "vq0", "vq1", "shutdown";
 
 	/* USER CODE BEGIN m33_rproc */
-	memory-region = <&ipc_shmem_1>, <&vdev0vring0>,
-			<&vdev0vring1>, <&vdev0buffer>,
-			<&cm33_sram1>;
+	compatible = "st,stm32mp2-m33-tee";
+	memory-region = <&ipc_shmem_1>, <&vdev0vring0>, <&vdev0vring1>, <&vdev0buffer>, <&cm33_sram1>;
 	/* USER CODE END m33_rproc */
 };
 
@@ -745,7 +725,7 @@
 	clock-output-names = "cck0";
 	clock-frequency = <1536000>;
 
-	sitf3:sitf@200{
+	sitf3: sitf@200 {
 		pinctrl-names = "default", "sleep";
 		pinctrl-0 = <&mdf_sdi3_pins_a>;
 		pinctrl-1 = <&mdf_sdi3_sleep_pins_a>;
@@ -754,7 +734,7 @@
 		status = "okay";
 	};
 
-	filter0:filter@84{
+	filter0: filter@84  {
 		#address-cells = <1>;
 		#size-cells = <0>;
 		st,cic-mode = <4>;
@@ -762,28 +742,27 @@
 		st,hpf-filter-cutoff-bp = <625>;
 		status = "okay";
 
-		channel@0{
+		channel@0 {
 			reg = <0>;
 			label = "dmic_u26";
 		};
 
-		asoc_pdm0:mdf-dai{
+		asoc_pdm0: mdf-dai {
 			compatible = "st,stm32mp25-mdf-dai";
 			#sound-dai-cells = <0>;
 			io-channels = <&filter0 0>;
 			power-domains = <&d1_pd>;
 			status = "okay";
 
-			mdf1_port0:port{
-
-				mdf_endpoint0:endpoint{
+			mdf1_port0: port {
+				mdf_endpoint0: endpoint {
 					remote-endpoint = <&dmic0_endpoint>;
 				};
 			};
 		};
 	};
 
-	filter1:filter@104{
+	filter1: filter@104  {
 		#address-cells = <1>;
 		#size-cells = <0>;
 		st,cic-mode = <4>;
@@ -791,21 +770,20 @@
 		st,hpf-filter-cutoff-bp = <625>;
 		status = "okay";
 
-		channel@1{
+		channel@1 {
 			reg = <1>;
 			label = "dmic_u27";
 		};
 
-		asoc_pdm1:mdf-dai{
+		asoc_pdm1: mdf-dai {
 			compatible = "st,stm32mp25-mdf-dai";
 			#sound-dai-cells = <0>;
 			io-channels = <&filter1 0>;
 			power-domains = <&d1_pd>;
 			status = "okay";
 
-			mdf1_port1:port{
-
-				mdf_endpoint1:endpoint{
+			mdf1_port1: port {
+				mdf_endpoint1: endpoint {
 					remote-endpoint = <&dmic1_endpoint>;
 				};
 			};
@@ -821,8 +799,14 @@
 	status = "okay";
 
 	/* USER CODE BEGIN rtc */
+	/delete-property/ pinctrl-1;
+	pinctrl-names = "default";
+	pinctrl-0 = <&rtc_rsvd_pins_a &rtc_lsco_pins_a>;
 	#clock-cells = <0>;
-	st,lsco = <RTC_OUT1>;
+	rtc_lsco_pins_a: rtc-lsco-0 {
+		pins = "out1";
+		function = "lsco";
+	};
 	/* USER CODE END rtc */
 };
 
@@ -851,8 +835,9 @@
 	status = "okay";
 
 	/* USER CODE BEGIN usart2 */
-	/delete-property/ dmas;
-	/delete-property/ dma-names;
+	/delete-property/dmas;
+	/delete-property/dma-names;
+	bootph-all;
 	/* USER CODE END usart2 */
 };
 
@@ -873,9 +858,8 @@
 	dr_mode = "peripheral";
 	usb-role-switch;
 
-	port{
-
-		usb_c_device_port:endpoint{
+	port {
+		usb_c_device_port: endpoint {
 			remote-endpoint = <&usb_c_port>;
 		};
 	};
@@ -883,19 +867,150 @@
 };
 
 /* USER CODE BEGIN addons */
-
 &a35ss_syscfg {
 	status = "okay";
 };
 
 &arm_wdt {
+	bootph-all;
 	timeout-sec = <32>;
 	status = "okay";
 };
 
-&ddrperfm {
-	st,dram-type = <0>;
+&bsec {
+	bootph-all;
+};
+
+&cs_cpu_debug0 {
 	status = "okay";
+};
+
+&cs_cti0 {
+	status = "okay";
+};
+
+&cs_cti1 {
+	status = "okay";
+};
+
+&cs_cti_cpu0 {
+	status = "okay";
+};
+
+&cs_etf {
+	status = "okay";
+};
+
+&cs_etm0 {
+	status = "okay";
+};
+
+&cs_etr {
+	status = "okay";
+};
+
+&cs_funnel {
+	status = "okay";
+};
+
+&cs_replicator {
+	status = "okay";
+};
+
+&cs_stm {
+	status = "okay";
+};
+
+&cs_tpiu {
+	status = "okay";
+};
+
+&dbg_bus {
+	status = "okay";
+};
+
+&ddrperfm {
+	memory-channel = <&lpddr_channel>;
+	status = "okay";
+};
+
+&gpioa {
+	bootph-all;
+};
+
+&gpiob {
+	bootph-all;
+};
+
+&gpioc {
+	bootph-all;
+};
+
+&gpiod {
+	bootph-all;
+
+	imx335-en-hog {
+		gpio-hog;
+		gpios = <0 GPIO_ACTIVE_HIGH>;
+		output-high;
+		line-name = "imx335_en";
+	};
+};
+
+&gpioe {
+	bootph-all;
+};
+
+&gpiof {
+	bootph-all;
+};
+
+&gpiog {
+	bootph-all;
+};
+
+&gpioh {
+	bootph-all;
+};
+
+&gpioi {
+	bootph-all;
+};
+
+&gpioz {
+	bootph-all;
+};
+
+&optee {
+	bootph-all;
+};
+
+&psci {
+	bootph-all;
+};
+
+&pinctrl {
+	bootph-all;
+};
+
+&pinctrl_z {
+	bootph-all;
+};
+
+&rcc {
+	bootph-all;
+};
+
+&rifsc {
+	bootph-all;
+};
+
+&scmi {
+	bootph-all;
+};
+
+&scmi_clk {
+	bootph-all;
 };
 
 &scmi_regu {
@@ -903,34 +1018,46 @@
 		reg = <VOLTD_SCMI_STPMIC_BUCK1>;
 		regulator-name = "vddcore";
 	};
+
 	scmi_vdd3v3_usb: regulator@f {
 		reg = <VOLTD_SCMI_STPMIC_LDO4>;
 		regulator-name = "vdd3v3_usb";
 	};
+
 	scmi_vdd_flash: regulator@10 {
 		reg = <VOLTD_SCMI_STPMIC_LDO5>;
 		regulator-name = "vdd_flash";
 	};
+
 	scmi_vdda_1v8: regulator@11 {
 		reg = <VOLTD_SCMI_STPMIC_LDO6>;
 		regulator-name = "vdda_1v8";
 	};
+
 	scmi_v3v3: regulator@15 {
 		reg = <VOLTD_SCMI_STPMIC_GPO1>;
 		regulator-name = "v3v3";
 	};
 };
 
+&scmi_reset {
+	bootph-all;
+};
+
+&syscfg {
+	bootph-all;
+};
+
 &usart2_pins_mx{
- 	bootph-all;
+	bootph-all;
 
-  	pins1{
- 		bootph-all;
-  	};
+	pins1{
+		bootph-all;
+	};
 
-  	pins2{
- 		bootph-all;
-  	};
+	pins2{
+		bootph-all;
+	};
 };
 /* USER CODE END addons */
 
