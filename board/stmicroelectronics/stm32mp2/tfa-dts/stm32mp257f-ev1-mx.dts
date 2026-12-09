@@ -25,7 +25,7 @@
 /* USER CODE END includes */
 
 / {
-	model = "STMicroelectronics STM32MP257F-EV1 STM32CubeMX board - openstlinux-6.6-yocto-scarthgap-mpu-v26.02.18";
+	model = "STMicroelectronics STM32MP257F-EV1 STM32CubeMX board - openstlinux-6.18-yocto-wrynose-mpu-v26.11.06";
 	compatible = "st,stm32mp257f-ev1-mx", "st,stm32mp257f-ev1", "st,stm32mp257";
 
 	memory@80000000 {
@@ -37,19 +37,18 @@
 	};
 
 	/* USER CODE BEGIN root */
-
-	aliases{
+	aliases {
 		serial0 = &usart2;
 	};
 
-	chosen{
+	chosen {
 		stdout-path = "serial0:115200n8";
 	};
 
-	shadow-prov{
+	shadow-prov {
 		compatible = "st,provisioning";
 
-		hconf1_prov{
+		hconf1_prov {
 			nvmem-cells = <&hconf1_otp>;
 			st,shadow-value = <0x00018000>;
 		};
@@ -110,8 +109,7 @@
 	status = "okay";
 
 	/* USER CODE BEGIN bsec */
-
-	board_id:board_id@3d8{
+	board_id: board-id@3d8 {
 		reg = <0x3d8 0x4>;
 	};
 	/* USER CODE END bsec */
@@ -147,102 +145,102 @@
 	#address-cells = <1>;
 	#size-cells = <0>;
 
-	pmic2:stpmic@33{
+	stpmic25: pmic@33 {
 		compatible = "st,stpmic2";
 		reg = <0x33>;
 		status = "okay";
 
-		regulators{
+		regulators {
 			compatible = "st,stpmic2-regulators";
 
-			vddcpu:buck1{
+			vddcpu: buck1 {
 				regulator-name = "vddcpu";
 				regulator-min-microvolt = <800000>;
 				regulator-max-microvolt = <910000>;
 				regulator-always-on;
 			};
 
-			vddcore:buck2{
+			vddcore: buck2 {
 				regulator-name = "vddcore";
 				regulator-min-microvolt = <820000>;
 				regulator-max-microvolt = <820000>;
 				regulator-always-on;
 			};
 
-			vddgpu:buck3{
+			vddgpu: buck3 {
 				regulator-name = "vddgpu";
 				regulator-min-microvolt = <800000>;
 				regulator-max-microvolt = <900000>;
 				regulator-always-on;
 			};
 
-			vddio_pmic:buck4{
+			vddio_pmic: buck4 {
 				regulator-name = "vddio_pmic";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 				regulator-always-on;
 			};
 
-			v1v8:buck5{
+			v1v8: buck5 {
 				regulator-name = "v1v8";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
 				regulator-always-on;
 			};
 
-			vdd_ddr:buck6{
+			vdd_ddr: buck6 {
 				regulator-name = "vdd_ddr";
 				regulator-min-microvolt = <1200000>;
 				regulator-max-microvolt = <1200000>;
 			};
 
-			v3v3:buck7{
+			v3v3: buck7 {
 				regulator-name = "v3v3";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 				regulator-always-on;
 			};
 
-			vdda1v8_aon:ldo1{
+			vdda1v8_aon: ldo1 {
 				regulator-name = "vdda1v8_aon";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <1800000>;
 				regulator-always-on;
 			};
 
-			vdd_emmc:ldo2{
+			vdd_emmc: ldo2 {
 				regulator-name = "vdd_emmc";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 				regulator-always-on;
 			};
 
-			vtt_ddr:ldo3{
+			vtt_ddr: ldo3 {
 				regulator-name = "vtt_ddr";
 				st,regulator-sink-source;
 			};
 
-			vdd3v3_usb:ldo4{
+			vdd3v3_usb: ldo4 {
 				regulator-name = "vdd3v3_usb";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 				regulator-always-on;
 			};
 
-			vpp_ddr:ldo5{
+			vpp_ddr: ldo5 {
 				regulator-name = "vpp_ddr";
 				regulator-min-microvolt = <2500000>;
 				regulator-max-microvolt = <2500000>;
 			};
 
-			vdd_sdcard:ldo7{
+			vdd_sdcard: ldo7 {
 				regulator-name = "vdd_sdcard";
 				regulator-min-microvolt = <3300000>;
 				regulator-max-microvolt = <3300000>;
 				regulator-always-on;
 			};
 
-			vddio_sdcard:ldo8{
+			vddio_sdcard: ldo8 {
 				regulator-name = "vddio_sdcard";
 				st,regulator-bypass-microvolt = <3300000>;
 				regulator-min-microvolt = <1800000>;
@@ -250,7 +248,7 @@
 				regulator-always-on;
 			};
 
-			vref_ddr:refddr{
+			vref_ddr: refddr {
 				regulator-name = "vref_ddr";
 			};
 		};
@@ -277,24 +275,23 @@
 	status = "okay";
 
 	/* USER CODE BEGIN pwr */
-
-	vddio1:vddio1{
+	vddio1: vddio1 {
 		vddio1-supply = <&vddio_sdcard>;
 	};
 
-	vddio2:vddio2{
+	vddio2: vddio2 {
 		vddio2-supply = <&v1v8>;
 	};
 
-	vddio3:vddio3{
+	vddio3: vddio3 {
 		vddio3-supply = <&vddio_pmic>;
 	};
 
-	vddio4:vddio4{
+	vddio4: vddio4 {
 		vddio4-supply = <&vddio_pmic>;
 	};
 
-	vddio:vddio{
+	vddio: vddio {
 		vdd-supply = <&vddio_pmic>;
 	};
 	/* USER CODE END pwr */
@@ -344,6 +341,5 @@
 };
 
 /* USER CODE BEGIN addons */
-
 /* USER CODE END addons */
 
