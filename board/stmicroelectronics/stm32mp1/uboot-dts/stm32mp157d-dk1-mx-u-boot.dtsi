@@ -42,13 +42,12 @@
 }; /*root*/
 
 /* USER CODE BEGIN addons */
-
 &usbotg_hs {
 	u-boot,force-b-session-valid;
 };
 
 &uart4_pins_mx {
-	pins2 {
+	pins1 {
 		/* pull-up on rx to avoid floating level */
 		bias-pull-up;
 	};

@@ -9,32 +9,57 @@
  */
 
 /* USER CODE BEGIN includes */
-#include "stm32mp15-scmi-u-boot.dtsi"
+#include <dt-bindings/input/linux-event-codes.h>
 /* USER CODE END includes */
 
 / {
 
 	/* USER CODE BEGIN root */
 
-	aliases{
-		i2c3 = &i2c4;
+	aliases {
+		gpio0 = &gpioa;
+		gpio1 = &gpiob;
+		gpio2 = &gpioc;
+		gpio3 = &gpiod;
+		gpio4 = &gpioe;
+		gpio5 = &gpiof;
+		gpio6 = &gpiog;
+		gpio7 = &gpioh;
+		gpio8 = &gpioi;
+		gpio9 = &gpioj;
+		gpio10 = &gpiok;
+		gpio25 = &gpioz;
+		pinctrl0 = &pinctrl;
+		pinctrl1 = &pinctrl_z;
 		usb0 = &usbotg_hs;
 	};
 
-	config{
-		u-boot,boot-led = "heartbeat";
-		u-boot,error-led = "error";
-		u-boot,mmc-env-partition = "u-boot-env";
-		st,adc_usb_pd = <&adc1 18>, <&adc1 19>;
-		st,fastboot-gpios = <&gpioa 13 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-		st,stm32prog-gpios = <&gpioa 14 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	binman: binman {
+		multiple-images;
 	};
 
-	led{
+	soc {
+		ddr: ddr@5a003000 {
+			bootph-all;
+			compatible = "st,stm32mp1-ddr";
+			reg = <0x5a003000 0x550 0x5a004000 0x234>;
+			status = "okay";
+		};
+	};
 
-		led-red{
-			label = "error";
-			gpios = <&gpioa 13 GPIO_ACTIVE_LOW>;
+	config {
+		u-boot,mmc-env-partition = "u-boot-env";
+		st,adc_usb_pd = <&adc1 18>, <&adc1 19>;
+	};
+
+	fwu-mdata {
+		compatible = "u-boot,fwu-mdata-gpt";
+		fwu-mdata-store = <&sdmmc1>;
+	};
+
+	led {
+		led-blue {
+			/delete-property/label;
 		};
 	};
 	/* USER CODE END root */
@@ -43,8 +68,50 @@
 
 /* USER CODE BEGIN addons */
 
+&m4_rproc {
+	resets = <&scmi_reset RST_SCMI_MCU>, <&scmi_reset RST_SCMI_MCU_HOLD_BOOT>;
+	reset-names = "mcu_rst", "hold_boot";
+};
+
+&usart1 {
+	resets = <&scmi_reset RST_SCMI_USART1>;
+};
+
+&usart2 {
+	resets = <&rcc USART2_R>;
+};
+
+&usart3 {
+	resets = <&rcc USART3_R>;
+};
+
+&uart4 {
+	resets = <&rcc UART4_R>;
+};
+
+&uart5 {
+	resets = <&rcc UART5_R>;
+};
+
+&usart6 {
+	resets = <&rcc USART6_R>;
+};
+
+&uart7 {
+	resets = <&rcc UART7_R>;
+};
+
+&uart8{
+	resets = <&rcc UART8_R>;
+};
+
+&adc {
+	status = "okay";
+};
+
 &usbotg_hs {
 	u-boot,force-b-session-valid;
+	status = "okay";
 };
 
 &sdmmc2 {
@@ -52,7 +119,7 @@
 };
 
 &uart4_pins_mx {
-	pins2 {
+	pins1 {
 		/* pull-up on rx to avoid floating level */
 		bias-pull-up;
 	};

@@ -19,11 +19,11 @@
 #include <dt-bindings/input/input.h>
 #include <dt-bindings/leds/common.h>
 #include <dt-bindings/pwm/pwm.h>
-#include <dt-bindings/rtc/rtc-stm32.h>
+#include "stm32mp13-pinctrl.dtsi"
 /* USER CODE END includes */
 
 / {
-	model = "STMicroelectronics STM32MP135F-DK STM32CubeMX board - openstlinux-6.6-yocto-scarthgap-mpu-v26.02.18";
+	model = "STMicroelectronics STM32MP135F-DK STM32CubeMX board - openstlinux-6.18-yocto-wrynose-mpu-v26.11.06";
 	compatible = "st,stm32mp135f-dk-mx", "st,stm32mp135f-dk", "st,stm32mp135";
 
 	memory@c0000000 {
@@ -41,7 +41,7 @@
 
 		/* USER CODE BEGIN reserved-memory */
 
-		optee@dd000000{
+		optee@dd000000 {
 			reg = <0xdd000000 0x3000000>;
 			no-map;
 		};
@@ -50,7 +50,7 @@
 
 	/* USER CODE BEGIN root */
 
-	aliases{
+	aliases {
 		ethernet0 = &ethernet1;
 		ethernet1 = &ethernet2;
 		serial0 = &uart4;
@@ -59,49 +59,49 @@
 		serial3 = &usart2;
 	};
 
-	chosen{
+	chosen {
 		stdout-path = "serial0:115200n8";
 		#address-cells = <1>;
 		#size-cells = <1>;
 		ranges;
-
 		framebuffer{
-			compatible = "simple-framebuffer";
-			clocks = <&rcc LTDC_PX>;
-			lcd-supply = <&scmi_v3v3_sw>;
-			status = "disabled";
-		};
+        	compatible = "simple-framebuffer";
+        	clocks = <&rcc LTDC_PX>, <&rcc TIM1_K>;
+        	lcd-supply = <&scmi_v3v3_sw>;
+        	status = "disabled";
+        };
 	};
 
-	gpio-keys{
+	gpio-keys {
 		compatible = "gpio-keys";
 
-		button-user{
-			label = "User-PA13";
-			linux,code = <BTN_1>;
-			gpios = <&gpioa 13 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-		};
-
-		button-wakeup{
+		button-wakeup {
 			label = "wake-up";
 			linux,code = <KEY_WAKEUP>;
 			interrupts-extended = <&optee 0>;
+			wakeup-source;
 		};
 	};
 
-	leds{
+	leds {
 		compatible = "gpio-leds";
 
-		led-blue{
+		led_blue: led-blue {
 			function = LED_FUNCTION_HEARTBEAT;
 			color = <LED_COLOR_ID_BLUE>;
 			gpios = <&gpioa 14 GPIO_ACTIVE_LOW>;
 			linux,default-trigger = "heartbeat";
 			default-state = "off";
 		};
+
+		led-red {
+			function = LED_FUNCTION_STATUS;
+			color = <LED_COLOR_ID_RED>;
+			gpios = <&gpioa 13 GPIO_ACTIVE_LOW>;
+		};
 	};
 
-	panel_backlight:panel-backlight{
+	panel_backlight: panel-backlight {
 		compatible = "pwm-backlight";
 		pwms = <&pwm1 2 1000000 PWM_POLARITY_INVERTED>;
 		brightness-levels = <0 16 22 30 40 55 75 102 138 188 255>;
@@ -110,41 +110,39 @@
 		status = "okay";
 	};
 
-	panel_rgb:panel-rgb{
-		compatible = "panel-dpi";
+	panel_rgb: panel-rgb {
+		compatible = "rocktech,rk043fn48h";
 		enable-gpios = <&gpioi 7 GPIO_ACTIVE_HIGH>;
 		backlight = <&panel_backlight>;
 		power-supply = <&scmi_v3v3_sw>;
-		data-mapping = "bgr666";
 		status = "okay";
 		width-mm = <105>;
 		height-mm = <67>;
 
-		port{
-
-			panel_in_rgb:endpoint{
-				remote-endpoint = <&ltdc_out_rgb>;
-			};
-		};
-
-		panel-timing{
+		panel-timing {
 			clock-frequency = <10000000>;
 			hactive = <480>;
-			vactive = <272>;
-			hsync-len = <52>;
+			hback-porch = <43>;
 			hfront-porch = <10>;
-			hback-porch = <10>;
-			vsync-len = <10>;
-			vfront-porch = <10>;
-			vback-porch = <10>;
+			hsync-len = <1>;
 			hsync-active = <0>;
+			vactive = <272>;
+			vback-porch = <26>;
+			vfront-porch = <4>;
+			vsync-len = <10>;
 			vsync-active = <0>;
 			de-active = <1>;
 			pixelclk-active = <1>;
 		};
+
+		port {
+			panel_in_rgb: endpoint {
+				remote-endpoint = <&ltdc_out_rgb>;
+			};
+		};
 	};
 
-	v3v3_ao:v3v3-ao{
+	v3v3_ao: v3v3-ao {
 		compatible = "regulator-fixed";
 		regulator-name = "v3v3_ao";
 		regulator-min-microvolt = <3300000>;
@@ -152,11 +150,18 @@
 		regulator-always-on;
 	};
 
-	wifi_pwrseq:wifi-pwrseq{
+	wifi_pwrseq: wifi-pwrseq {
 		compatible = "mmc-pwrseq-simple";
 		reset-gpios = <&mcp23017 11 GPIO_ACTIVE_LOW>;
 		clocks = <&rtc>;
 		clock-names = "ext_clock";
+	};
+
+	options {
+		u-boot {
+			compatible = "u-boot,config";
+			boot-led = <&led_blue>;
+		};
 	};
 	/* USER CODE END root */
 
@@ -164,13 +169,13 @@
 
 		/* USER CODE BEGIN clocks */
 
-		clk_ext_camera:clk-ext-camera{
+		clk_ext_camera: clk-ext-camera {
 			#clock-cells = <0>;
 			compatible = "fixed-clock";
 			clock-frequency = <24000000>;
 		};
 
-		clk_mco1:clk-mco1{
+		clk_mco1: clk-mco1 {
 			#clock-cells = <0>;
 			compatible = "fixed-clock";
 			clock-frequency = <24000000>;
@@ -576,6 +581,48 @@
 	};
 
 	/* USER CODE BEGIN pinctrl */
+    mcp23017_pins_a: mcp23017-0 {
+		pins {
+			pinmux = <STM32_PINMUX('G', 12, GPIO)>;
+			bias-pull-up;
+		};
+	};
+
+	stm32g0_intn_pins_a: stm32g0-intn-0 {
+		pins {
+			pinmux = <STM32_PINMUX('I', 2, GPIO)>;
+			bias-pull-up;
+		};
+	};
+
+	goodix_pins_a: goodix-0 {
+		/*
+		 * touchscreen reset needs to be configured
+		 * via the pinctrl not the driver (a pull-down resistor
+		 * has been soldered onto the reset line which forces
+		 * the touchscreen to reset state).
+		 */
+		pins1 {
+			pinmux = <STM32_PINMUX('H', 2, GPIO)>;
+			output-high;
+			bias-pull-up;
+		};
+		/*
+		 * Interrupt line must have a pull-down resistor
+		 * in order to freeze the i2c address at 0x5D
+		 */
+		pins2 {
+			pinmux = <STM32_PINMUX('F', 5, GPIO)>;
+			bias-pull-down;
+		};
+	};
+
+	goodix_sleep_pins_a: goodix_sleep-0 {
+		pins {
+			pinmux = <STM32_PINMUX('H',  2, ANALOG)>,
+				 <STM32_PINMUX('F',  5, ANALOG)>;
+		};
+	};
 	/* USER CODE END pinctrl */
 };
 
@@ -586,36 +633,36 @@
 	status = "okay";
 
 	/* USER CODE BEGIN adc_1 */
-	vdda-supply = <&scmi_vdd_adc>;
-	vref-supply = <&scmi_vdd_adc>;
+  	vdda-supply = <&scmi_vdd_adc>;
+  	vref-supply = <&scmi_vdd_adc>;
+ 	adc1:adc@0{
+ 		status = "okay";
+  		channel@6{
+  			reg = <6>;
+  			st,min-sample-time-ns = <5000>;
+  		};
 
-	adc1:adc@0{
-		status = "okay";
-
-		channel@6{
-			reg = <6>;
-			st,min-sample-time-ns = <5000>;
-		};
-
-		channel@12{
-			reg = <12>;
-			st,min-sample-time-ns = <5000>;
-		};
-	};
+  		channel@12{
+  			reg = <12>;
+  			st,min-sample-time-ns = <5000>;
+  		};
+  	};
 	/* USER CODE END adc_1 */
 };
 
-&crc1 {
+&bsec {
 	status = "okay";
 
-	/* USER CODE BEGIN crc1 */
-	/* USER CODE END crc1 */
+	/* USER CODE BEGIN bsec */
+	bootph-all;
+	/* USER CODE END bsec */
 };
 
 &cryp {
 	status = "okay";
 
 	/* USER CODE BEGIN cryp */
+	
 	/* USER CODE END cryp */
 };
 
@@ -626,10 +673,10 @@
 	status = "okay";
 
 	/* USER CODE BEGIN dcmipp */
+	
 
-	port{
-
-		dcmipp_0:endpoint{
+	port {
+		dcmipp_0: endpoint {
 			remote-endpoint = <&mipid02_2>;
 			bus-width = <8>;
 			hsync-active = <0>;
@@ -682,21 +729,21 @@
 	phy-mode = "rmii";
 	max-speed = <100>;
 	phy-handle = <&phy0_eth1>;
+	st,phy-wol;
 	nvmem-cells = <&ethernet_mac1_address>;
 	nvmem-cell-names = "mac-address";
-	st,phy-wol;
 
-	mdio{
+	mdio {
 		#address-cells = <1>;
 		#size-cells = <0>;
 		compatible = "snps,dwmac-mdio";
 
-		phy0_eth1:ethernet-phy@0{
+		phy0_eth1: ethernet-phy@0 {
 			compatible = "ethernet-phy-id0007.c131";
+			reg = <0>;
 			reset-gpios = <&mcp23017 9 GPIO_ACTIVE_LOW>;
 			reset-assert-us = <1000>;
 			reset-deassert-us = <30000>;
-			reg = <0>;
 		};
 	};
 	/* USER CODE END ethernet1 */
@@ -717,17 +764,17 @@
 	nvmem-cells = <&ethernet_mac2_address>;
 	nvmem-cell-names = "mac-address";
 
-	mdio{
+	mdio {
 		#address-cells = <1>;
 		#size-cells = <0>;
 		compatible = "snps,dwmac-mdio";
 
-		phy0_eth2:ethernet-phy@0{
+		phy0_eth2: ethernet-phy@0 {
 			compatible = "ethernet-phy-id0007.c131";
+			reg = <0>;
 			reset-gpios = <&mcp23017 10 GPIO_ACTIVE_LOW>;
 			reset-assert-us = <1000>;
 			reset-deassert-us = <30000>;
-			reg = <0>;
 		};
 	};
 	/* USER CODE END ethernet2 */
@@ -743,10 +790,10 @@
 	i2c-scl-rising-time-ns = <96>;
 	i2c-scl-falling-time-ns = <3>;
 	clock-frequency = <1000000>;
-	/delete-property/ dmas;
-	/delete-property/ dma-names;
-
-	mcp23017:pinctrl@21{
+	/delete-property/dmas;
+	/delete-property/dma-names;
+	
+	mcp23017: pinctrl@21 {
 		compatible = "microchip,mcp23017";
 		reg = <0x21>;
 		gpio-controller;
@@ -760,20 +807,19 @@
 		microchip,irq-mirror;
 	};
 
-	typec@53{
+	typec@53 {
 		compatible = "st,stm32g0-typec";
 		reg = <0x53>;
 		interrupts-extended = <&optee 1>;
 		firmware-name = "stm32g0-ucsi.mp135f-dk.fw";
 		wakeup-source;
 
-		connector{
+		connector {
 			compatible = "usb-c-connector";
 			label = "USB-C";
 
-			port{
-
-				con_usb_c_g0_ep:endpoint{
+			port {
+				con_usb_c_g0_ep: endpoint {
 					remote-endpoint = <&usbotg_hs_ep>;
 				};
 			};
@@ -792,37 +838,37 @@
 	i2c-scl-rising-time-ns = <170>;
 	i2c-scl-falling-time-ns = <5>;
 	clock-frequency = <400000>;
-	/delete-property/ dmas;
-	/delete-property/ dma-names;
+	/delete-property/dmas;
+	/delete-property/dma-names;
 
-	stmipi:stmipi@14{
+	stmipi: csi2rx@14 {
 		compatible = "st,st-mipid02";
 		reg = <0x14>;
-		status = "okay";
 		clocks = <&clk_mco1>;
 		clock-names = "xclk";
 		VDDE-supply = <&scmi_v1v8_periph>;
 		VDDIN-supply = <&scmi_v1v8_periph>;
 		reset-gpios = <&mcp23017 2 (GPIO_ACTIVE_LOW | GPIO_PUSH_PULL)>;
+		status = "okay";
 
-		ports{
+		ports {
 			#address-cells = <1>;
 			#size-cells = <0>;
 
-			port@0{
+			port@0 {
 				reg = <0>;
 
-				mipid02_0:endpoint{
+				mipid02_0: endpoint {
 					data-lanes = <1 2>;
 					lane-polarities = <0 0 0>;
 					remote-endpoint = <&gc2145_ep>;
 				};
 			};
 
-			port@2{
+			port@2 {
 				reg = <2>;
 
-				mipid02_2:endpoint{
+				mipid02_2: endpoint {
 					bus-width = <8>;
 					hsync-active = <0>;
 					vsync-active = <0>;
@@ -833,7 +879,7 @@
 		};
 	};
 
-	gc2145:gc2145@3c{
+	gc2145: camera@3c {
 		compatible = "galaxycore,gc2145";
 		reg = <0x3c>;
 		clocks = <&clk_ext_camera>;
@@ -844,37 +890,16 @@
 		reset-gpios = <&mcp23017 4 (GPIO_ACTIVE_LOW | GPIO_PUSH_PULL)>;
 		status = "okay";
 
-		port{
-
-			gc2145_ep:endpoint{
+		port {
+			gc2145_ep: endpoint {
 				remote-endpoint = <&mipid02_0>;
-				clock-lanes = <0>;
 				data-lanes = <1 2>;
 				link-frequencies = /bits/ 64 <120000000 192000000 240000000>;
 			};
 		};
 	};
 
-	ov5640:camera@3c{
-		compatible = "ovti,ov5640";
-		reg = <0x3c>;
-		clocks = <&clk_ext_camera>;
-		clock-names = "xclk";
-		DOVDD-supply = <&scmi_v3v3_sw>;
-		status = "disabled";
-		powerdown-gpios = <&mcp23017 3 (GPIO_ACTIVE_LOW | GPIO_PUSH_PULL)>;
-		reset-gpios = <&mcp23017 4 (GPIO_ACTIVE_LOW | GPIO_PUSH_PULL)>;
-
-		port{
-
-			ov5640_0:endpoint{
-				clock-lanes = <0>;
-				data-lanes = <1 2>;
-			};
-		};
-	};
-
-	goodix:goodix-ts@5d{
+	goodix: goodix-ts@5d {
 		compatible = "goodix,gt911";
 		reg = <0x5d>;
 		pinctrl-names = "default", "sleep";
@@ -891,6 +916,16 @@
 	/* USER CODE END i2c5 */
 };
 
+&lptimer4 {
+	status = "okay";
+
+	/* USER CODE BEGIN lptimer4 */
+	timer {
+		status = "okay";
+	};
+	/* USER CODE END lptimer4 */
+};
+
 &ltdc {
 	pinctrl-names = "default", "sleep";
 	pinctrl-0 = <&ltdc_pins_mx>;
@@ -898,10 +933,10 @@
 	status = "okay";
 
 	/* USER CODE BEGIN ltdc */
+	bootph-some-ram;
 
-	port{
-
-		ltdc_out_rgb:endpoint{
+	port {
+		ltdc_out_rgb: endpoint {
 			remote-endpoint = <&panel_in_rgb>;
 		};
 	};
@@ -919,6 +954,7 @@
 	status = "okay";
 
 	/* USER CODE BEGIN rcc */
+	bootph-all;
 	/* USER CODE END rcc */
 };
 
@@ -929,8 +965,14 @@
 	status = "okay";
 
 	/* USER CODE BEGIN rtc */
+	/delete-property/ pinctrl-1;
+	pinctrl-names = "default";
+	pinctrl-0 = <&rtc_rsvd_pins_a &rtc_lsco_pins_a>;
 	#clock-cells = <0>;
-	st,lsco = <RTC_OUT2_RMP>;
+	rtc_lsco_pins_a: rtc-lsco-0 {
+		pins = "out2_rmp";
+		function = "lsco";
+	};
 	/* USER CODE END rtc */
 };
 
@@ -947,6 +989,7 @@
 	st,neg-edge;
 	bus-width = <4>;
 	vmmc-supply = <&scmi_vdd_sd>;
+	bootph-pre-ram;
 	/* USER CODE END sdmmc1 */
 };
 
@@ -968,7 +1011,7 @@
 	#address-cells = <1>;
 	#size-cells = <0>;
 
-	brcmf:bcrmf@1{
+	brcmf: wifi@1 {
 		reg = <1>;
 		compatible = "brcm,bcm4329-fmac";
 	};
@@ -979,8 +1022,8 @@
 	status = "okay";
 
 	/* USER CODE BEGIN timers1 */
-	/delete-property/ dmas;
-	/delete-property/ dma-names;
+	/delete-property/dmas;
+	/delete-property/dma-names;
 	/* USER CODE END timers1 */
 
 	pwm1:pwm{
@@ -1002,9 +1045,9 @@
 	status = "okay";
 
 	/* USER CODE BEGIN uart4 */
+	/delete-property/dmas;
+	/delete-property/dma-names;
 	bootph-all;
-	/delete-property/ dmas;
-	/delete-property/ dma-names;
 	/* USER CODE END uart4 */
 };
 
@@ -1018,7 +1061,7 @@
 	/* USER CODE BEGIN usart2 */
 	uart-has-rtscts;
 
-	bluetooth{
+	bluetooth {
 		shutdown-gpios = <&mcp23017 13 GPIO_ACTIVE_HIGH>;
 		compatible = "brcm,bcm43438-bt";
 		clocks = <&rtc>;
@@ -1038,19 +1081,13 @@
 	#address-cells = <1>;
 	#size-cells = <0>;
 
-	hub@1{
+	hub@1 {
 		compatible = "usb424,2514";
 		reg = <1>;
 		vdd-supply = <&scmi_v3v3_sw>;
+		vdda-supply = <&scmi_v3v3_sw>;
 	};
 	/* USER CODE END usbh_ehci */
-};
-
-&usbh_ohci {
-	status = "okay";
-
-	/* USER CODE BEGIN usbh_ohci */
-	/* USER CODE END usbh_ohci */
 };
 
 &usbotg_hs {
@@ -1061,9 +1098,8 @@
 	phy-names = "usb2-phy";
 	usb-role-switch;
 
-	port{
-
-		usbotg_hs_ep:endpoint{
+	port {
+		usbotg_hs_ep: endpoint {
 			remote-endpoint = <&con_usb_c_g0_ep>;
 		};
 	};
@@ -1074,6 +1110,7 @@
 	status = "okay";
 
 	/* USER CODE BEGIN usbphyc */
+	bootph-all;
 	/* USER CODE END usbphyc */
 };
 
@@ -1117,6 +1154,7 @@
 
 &arm_wdt {
 	timeout-sec = <32>;
+	bootph-all;
 	status = "okay";
 };
 
@@ -1145,99 +1183,134 @@
 };
 
 &scmi_regu {
-
-	scmi_vddcpu:regulator@6{
+	scmi_vddcpu: regulator@6 {
 		reg = <VOLTD_SCMI_STPMIC1_BUCK1>;
 		regulator-name = "vddcpu";
 	};
 
-	scmi_vdd:regulator@8{
+	scmi_vdd: regulator@8 {
 		reg = <VOLTD_SCMI_STPMIC1_BUCK3>;
 		regulator-name = "vdd";
 	};
 
-	scmi_vddcore:regulator@9{
+	scmi_vddcore: regulator@9 {
 		reg = <VOLTD_SCMI_STPMIC1_BUCK4>;
 		regulator-name = "vddcore";
 	};
 
-	scmi_vdd_adc:regulator@a{
+	scmi_vdd_adc: regulator@a {
 		reg = <VOLTD_SCMI_STPMIC1_LDO1>;
 		regulator-name = "vdd_adc";
 	};
 
-	scmi_vdd_usb:regulator@d{
+	scmi_vdd_usb: regulator@d {
 		reg = <VOLTD_SCMI_STPMIC1_LDO4>;
 		regulator-name = "vdd_usb";
 	};
 
-	scmi_vdd_sd:regulator@e{
+	scmi_vdd_sd: regulator@e {
 		reg = <VOLTD_SCMI_STPMIC1_LDO5>;
 		regulator-name = "vdd_sd";
 	};
 
-	scmi_v1v8_periph:regulator@f{
+	scmi_v1v8_periph: regulator@f {
 		reg = <VOLTD_SCMI_STPMIC1_LDO6>;
 		regulator-name = "v1v8_periph";
 	};
 
-	scmi_v3v3_sw:regulator@13{
+	scmi_v3v3_sw: regulator@13 {
 		reg = <VOLTD_SCMI_STPMIC1_PWR_SW2>;
 		regulator-name = "v3v3_sw";
 	};
 };
 
 &sram2 {
-
-	spi5_dma_pool:dma-sram@1000{
+	spi5_dma_pool: dma-sram@1000 {
 		reg = <0x1000 0x1000>;
 		pool;
 	};
 };
 
-&pinctrl{
-	mcp23017_pins_a: mcp23017-0 {
-		pins {
-			pinmux = <STM32_PINMUX('G', 12, GPIO)>;
-			bias-pull-up;
-		};
-	};
+&etzpc {
+	bootph-all;
+};
 
-	stm32g0_intn_pins_a: stm32g0-intn-0 {
-		pins {
-			pinmux = <STM32_PINMUX('I', 2, GPIO)>;
-			bias-pull-up;
-		};
-	};
+&gpioa {
+	bootph-all;
+};
 
-	goodix_pins_a: goodix-0 {
-		/*
-		 * touchscreen reset needs to be configured
-		 * via the pinctrl not the driver (a pull-down resistor
-		 * has been soldered onto the reset line which forces
-		 * the touchscreen to reset state).
-		 */
-		pins1 {
-			pinmux = <STM32_PINMUX('H', 2, GPIO)>;
-			output-high;
-			bias-pull-up;
-		};
-		/*
-		 * Interrupt line must have a pull-down resistor
-		 * in order to freeze the i2c address at 0x5D
-		 */
-		pins2 {
-			pinmux = <STM32_PINMUX('F', 5, GPIO)>;
-			bias-pull-down;
-		};
+&gpiob {
+	bootph-all;
+};
+
+&gpioc {
+	bootph-all;
+};
+
+&gpiod {
+	bootph-all;
+};
+
+&gpioe {
+	bootph-all;
+};
+
+&gpiof {
+	bootph-all;
+};
+
+&gpiog {
+	bootph-all;
+};
+
+&gpioh {
+	bootph-all;
+};
+
+&gpioi {
+	bootph-all;
+};
+
+&iwdg2 {
+	timeout-sec = <32>;
+	bootph-all;
+	status = "okay";
+};
+
+&optee {
+	bootph-all;
+};
+
+&psci {
+	bootph-some-ram;
+};
+
+&scmi {
+	bootph-all;
+};
+
+&scmi_clk {
+	bootph-all;
+};
+
+&scmi_reset {
+	bootph-all;
+};
+
+&syscfg {
+	bootph-all;
+};
+
+&pinctrl {
+ 	bootph-all;
+};
+
+&sdmmc1_pins_mx {
+ 	bootph-pre-ram;
+
+ 	pins{
+		bootph-pre-ram;
 	};
-	goodix_sleep_pins_a: goodix_sleep-0 {
-		pins {
-			pinmux = <STM32_PINMUX('H',  2, ANALOG)>,
-				 <STM32_PINMUX('F',  5, ANALOG)>;
-		};
-	};
-	
 };
 
 &uart4_pins_mx {
