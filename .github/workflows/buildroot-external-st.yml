@@ -37,6 +37,8 @@ jobs:
         run: b2 file upload bootlin-buildroot-st output/images/*_sdk-buildroot.tar.gz ${{ github.ref_name }}/arm-buildroot-linux-gnueabihf_sdk-${{ matrix.config }}.tar.gz
       - name: Generate legal-info
         run: make -C buildroot O=../output legal-info
+      - name: Generate sbom
+        run: make -C buildroot O=../output show-info | utils/generate-cyclonedx > sbom.json
       - name: Archive and compress sources
         run: tar -cf - -C output/legal-info sources | gzip -9 - > sources-${{ matrix.config }}.tar.gz
       - name: Archive and compress licenses
@@ -45,6 +47,8 @@ jobs:
         run: b2 file upload bootlin-buildroot-st sources-${{ matrix.config }}.tar.gz ${{ github.ref_name }}/sources-${{ matrix.config }}.tar.gz
       - name: Store licenses
         run: b2 file upload bootlin-buildroot-st licenses-${{ matrix.config }}.tar.gz ${{ github.ref_name }}/licenses-${{ matrix.config }}.tar.gz
+      - name: Store the sbom
+        run: b2 file upload bootlin-buildroot-st sbom.json ${{ github.ref_name }}/sbom-${{ matrix.config }}.json
       - name: Update the README
         run: |
              cp buildroot-external-st/.github/workflows/README README
