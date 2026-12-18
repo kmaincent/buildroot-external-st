@@ -1,9 +1,7 @@
 # Use the Firmware examples for the Cortex M4 or Cortex M33
 
 Applicable platforms: STM32MP157D-DK1, STM32MP157F-DK2, STM32MP257F-EV1,
-STM32MP257F-DK, STM32MP235F-DK.
-
-The STM32MP215F-DK has not yet an usable M33 example.
+STM32MP257F-DK, STM32MP235F-DK, STM32MP215F-DK.
 
 The different platforms have different Cortex M family coprocessor:
 * STM32MP15* : Cortex M4
@@ -48,54 +46,46 @@ ack
 To stop the example running on the M4 processor.
 
 ## Cortex M33
-We will use the *USBPD_DRP_UCSI* application for the example as it is the
-one used in OpenST distribution.
+We will use the *OpenAMP_TTY_echo* application for the example as it is easy
+to test.
 
 ```
-# /usr/lib/Cube-M33-examples/USBPD_DRP_UCSI/fw_cortex_m33.sh start
-fw_cortex_m33.sh: fmw_name=USBPD_DRP_UCSI_CM33_NonSecure_sign.bin
+# /usr/lib/Cube-M33-examples/OpenAMP_TTY_echo/fw_cortex_m33.sh start
+fw_cortex_m33.sh: fmw_name=OpenAMP_TTY_echo_CM33_NonSecure_sign.bin
 [   18.436576] remoteproc remoteproc0: powering up m33
-[   18.554765] remoteproc remoteproc0: Booting fw image USBPD_DRP_UCSI_CM33_NonSecure_sign.bin, size 153148
+[   18.554765] remoteproc remoteproc0: Booting fw image OpenAMP_TTY_echo_CM33_NonSecure_sign.bin, size 153148
 [   18.559710] rproc-virtio rproc-virtio.1.auto: assigned reserved memory node vdev0buffer@812fa000
 [   18.568169] virtio_rpmsg_bus virtio0: rpmsg host is online
 [   18.573088] rproc-virtio rproc-virtio.1.auto: registered virtio0 (type 7)
 [   18.579978] remoteproc remoteproc0: remote processor m33 is now up
-[   19.267503] virtio_rpmsg_bus virtio0: creating channel rpmsg-intc addr 0x400
-[   19.277735] virtio_rpmsg_bus virtio0: creating channel rpmsg_i2c addr 0x401
-[   19.279321] rpmsg_i2c virtio0.rpmsg_i2c.-1.1025: new channel: 0x401 -> 0x401!
+[   19.267503] virtio_rpmsg_bus virtio0: creating channel rpmsg-tty addr 0x400
+[   19.277735] virtio_rpmsg_bus virtio0: creating channel rpmsg-tty addr 0x401
+[   19.279321] rpmsg-tty virtio0.rpmsg-tty.-1.1025: new channel: 0x400 -> 0x400!
+[   19.279321] rpmsg-tty virtio0.rpmsg-tty.-1.1026: new channel: 0x401 -> 0x401!
 
 ```
 
-This run the *USBPD_DRP_UCSI* example on the Cortex M33 processor which
-emulate a stm32mp25-typec usb role switch to detect if the USB-C CN15 is
-plugged as a device or a host.
+This run the *OpenAMP_TTY_echo* example on the Cortex M33 processor which
+creates two virtual UARTs, `/dev/ttyRPMSG0` and `/dev/ttyRPMSG1`, backed by
+rpmsg channels. Everything written to a channel is echoed back by the
+firmware.
+
+Test the behavior of the CM33 application by sending a message on each
+virtual UART and checking it is echoed back:
 
 ```
-# stm32_usbotg_eth_config.sh start
-Start usb gadget
-[   35.933516] using random self ethernet address
-[   35.933578] using random host ethernet address
-[   35.963935] usb0: HOST MAC ec:16:02:e2:af:1a
-[   35.963998] usb0: MAC f6:87:0a:a3:dc:96
-# ip a
-1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
-...
-6: usb0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc pfifo_fast state DOWN group default qlen 1000
-    link/ether f6:87:0a:a3:dc:96 brd ff:ff:ff:ff:ff:ff
-
+# stty -onlcr -echo -F /dev/ttyRPMSG0
+# cat /dev/ttyRPMSG0 &
+# stty -onlcr -echo -F /dev/ttyRPMSG1
+# cat /dev/ttyRPMSG1 &
+# echo "Hello Virtual UART0" > /dev/ttyRPMSG0
+# echo "Hello Virtual UART1" > /dev/ttyRPMSG1
+Hello Virtual UART0
+Hello Virtual UART1
 ```
 
-Test the behavior of the CM33 application by running
-`stm32_usbotg_eth_config.sh` script which will configure USB configfs to
-have the USB-C as a USB rndis gadget.
-If you plug the USB-C to your computer you will see a new network
-interface.
-
 ```
-# stm32_usbotg_eth_config.sh stop
-Stop usb gadget
-# /usr/lib/Cube-M33-examples/USBPD_DRP_UCSI/fw_cortex_m33.sh stop
-[  687.531875] ucsi-stm32g0-i2c 1-0035: i2c write 35, 08 error: -110
+# /usr/lib/Cube-M33-examples/OpenAMP_TTY_echo/fw_cortex_m33.sh stop
 [  687.728373] remoteproc remoteproc0: stopped remote processor m33
 ```
 

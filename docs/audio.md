@@ -8,7 +8,7 @@ utilities installed in the root filesystem.
 Get started with:
 
 ```
-# alsactl restore
+# alsactl restore -U
 ```
 
 This command loads the ALSA setup configuration for the soundcard. You

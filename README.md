@@ -130,7 +130,7 @@ configurations:
 | Video    | N/A | N/A | N/A | N/A | No | Yes | No | Yes | No | Yes | No | Yes | No | Yes |
 | Switch   | N/A | N/A | N/A | N/A | N/A | N/A | No | Yes | N/A | N/A | N/A | N/A | N/A | N/A |
 | CubeMX v6.15.0 Device Tree | No | No | Yes | Yes | No | Yes | No | Yes | No | Yes | No | No | No | Yes |
-| Cortex M Firmware examples | No | No | Yes Cortex M4 | Yes Cortex M4 | N/A | N/A | No | Yes Cortex M33 | No | Yes Cortex M33 | No | Yes Cortex M33 | No | No |
+| Cortex M Firmware examples | No | No | Yes Cortex M4 | Yes Cortex M4 | N/A | N/A | No | Yes Cortex M33 | No | Yes Cortex M33 | No | Yes Cortex M33 | No | Yes Cortex M33 |
 | RAUC OTA | No | No | Yes | Yes | No | Yes | No | Yes | No | Yes | No | Yes | No | Yes |
 
 Note that upstream Buildroot also contains pre-defined configurations
@@ -337,7 +337,7 @@ Then:
    - STM32MP257F_EV1: connector CN20 (barrel) or connector CN21 (USB-C with serial)
    - STM32MP257F_DK: connector CN21 (USB-C with serial)
    - STM32MP235: connector CN21 (USB-C with serial)
-   - STM32MP215: connector CN20
+   - STM32MP215: connector CN10
 
 
 5. The system will start, with the console on UART. You can log-in as
