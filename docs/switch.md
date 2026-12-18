@@ -9,7 +9,7 @@ Applicable platforms: STM32MP257F-EV1.
 This script loads Linux modules and configure the switch.
 
 ```
-# ip addr add 192.168.5.2 dev sw0ep
+# ip addr add 192.168.5.2/24 dev sw0ep
 # ip route add 192.168.5.0/24 dev sw0ep
 ```
 
@@ -26,6 +26,24 @@ This configure the Switch internal port to IP 192.168.5.2/24.
 Configure the host Ethernet port to IP 192.168.5.1/24.
 Then if you run a ping and plug the Ethernet to ETH1 (sw0p3) or ETH3 (sw0p2)
 port you will see the ping packet transmitted.
+
+## After a suspend/resume
+
+After a suspend-to-RAM and resume, the switch is dead: the dwmac
+Ethernet controller it sits on does not come back. Run the recovery
+procedure to bring it back:
+
+```
+# echo 482c0000.ethernet > /sys/bus/platform/drivers/stm32-dwmac/unbind
+# modprobe -r stm32_deip
+# echo 482c0000.ethernet > /sys/bus/platform/drivers/stm32-dwmac/bind
+# modprobe stm32_deip
+```
+
+The recovery leaves the switch unconfigured: remove the stale network
+interfaces and run `switch_startup.sh` again (see the warning above:
+the interfaces are gone after the recovery, so a second run is safe
+then).
 
 ---
 

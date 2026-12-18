@@ -7,7 +7,7 @@ to follow the new location of the FWU metadata in the NOR memory
 Without this RAUC will fail at reading the FWU metadata.
 
 ```
-$ ln -sf fwumdata.config buildroot-external-st/board/stmicroelectronics/stm32mp2/overlay-demo/etc/fwumdata.config
+$ ln -sf fwumdata_nor.config buildroot-external-st/board/stmicroelectronics/stm32mp2/overlay-demo/etc/fwumdata.config
 ```
 
 Then flash the board as explained in the [STM32Cube programmer doc](stm32cubeprogrammer.md)
