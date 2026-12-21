@@ -33,14 +33,14 @@ get_soc_path() {
 
 wait_sysfs() {
     path=$1
-            for i in $(seq 0 5)
-        do
-            if [ ! -e "$path" ]; then
-                break;
-            else
-                sleep 0.5s
-            fi
-        done
+    for i in $(seq 0 30)
+    do
+        if [ -e "$path" ]; then
+            break;
+        else
+            sleep 0.5s
+        fi
+    done
 }
 
 st_configure() {
